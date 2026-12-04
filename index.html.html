@@ -1,0 +1,4272 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OrgaNicer</title>
+  <style>
+    :root {
+      --bg-main: #070b12;
+      --bg-panel: #0d1420;
+      --bg-card: #121c2d;
+      --bg-card-hover: #172338;
+      --bg-input: #0a101a;
+      --border: #1e2e47;
+      --border-strong: #2b4266;
+      --text-main: #e6eef8;
+      --text-muted: #8fa3bf;
+      --text-dim: #5d7290;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-border: rgba(56, 189, 248, 0.35);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(7, 11, 18, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(59, 130, 246, 0.12));
+      border: 1px solid var(--accent-border);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.03em;
+      font-size: 15px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .handle-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+    }
+
+    .handle-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .handle-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 13px;
+      width: 175px;
+      color: var(--text-main);
+    }
+
+    .webhook-input {
+      width: 210px;
+    }
+
+    .handle-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .app-shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+    }
+
+    .sidebar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sidebar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sidebar-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .event-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .event-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .event-item:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .event-item.active {
+      background: rgba(56, 189, 248, 0.09);
+      border-color: var(--accent);
+    }
+
+    .event-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .event-item-name {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .event-item-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .cat-combat-fleet { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .cat-pvp-bounty { background: rgba(249, 115, 22, 0.15); color: #fdba74; border-color: rgba(249, 115, 22, 0.35); }
+    .cat-mining { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+    .cat-salvage { background: rgba(163, 230, 53, 0.14); color: #bef264; border-color: rgba(163, 230, 53, 0.32); }
+    .cat-cargo-hauling { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+    .cat-medical-rescue { background: rgba(34, 197, 94, 0.15); color: #86efac; border-color: rgba(34, 197, 94, 0.35); }
+    .cat-ground-ops { background: rgba(168, 85, 247, 0.15); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.35); }
+    .cat-exploration { background: rgba(45, 212, 191, 0.15); color: #5eead4; border-color: rgba(45, 212, 191, 0.35); }
+    .cat-training { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.35); }
+
+    .sys-badge {
+      background: rgba(99, 102, 241, 0.15);
+      color: #c7d2fe;
+      border-color: rgba(99, 102, 241, 0.35);
+    }
+
+    .req-gear-badge {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.42);
+    }
+
+    .req-assignee-badge {
+      background: var(--accent-soft);
+      color: #bae6fd;
+      border-color: var(--accent-border);
+      font-family: var(--font-mono);
+    }
+
+    .req-unassigned-badge {
+      background: var(--ok-soft);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.32);
+    }
+
+    .gear-status-needed {
+      background: var(--warn-soft);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.38);
+    }
+
+    .gear-status-ready {
+      background: var(--ok-soft);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.38);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+
+    .btn-primary {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+
+    .btn-primary:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .event-banner {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .event-banner-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .event-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .event-desc {
+      margin: 4px 0 0;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .event-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--text-main);
+    }
+
+    .missions-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .missions-box-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+
+    .req-gear-box-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--warn);
+    }
+
+    .mission-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mission-chip {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .req-gear-chip {
+      background: var(--bg-input);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 12px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .modal-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 16px 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-main);
+      flex-shrink: 0;
+    }
+
+    .modal-tab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .modal-tab-btn.active {
+      background: var(--bg-panel);
+      color: var(--accent);
+      border-color: var(--border-strong);
+    }
+
+    .modal-tab-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .quick-preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .inline-assign-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .inline-assign-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      width: 145px;
+      color: var(--text-main);
+    }
+
+    .inline-assign-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .fleet-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .fleet-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .ships-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .ships-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .ship-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ship-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .ship-wing {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .ship-name {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .ship-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .slots-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+
+    .slot-role {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .slot-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .slot-assignee {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .slot-open {
+      background: var(--ok-soft);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .slot-taken {
+      background: var(--accent-soft);
+      color: #bae6fd;
+      border: 1px solid var(--accent-border);
+    }
+
+    .inline-add-role {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .inline-add-role input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+
+    .inline-add-role input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .hangar-section {
+      margin-top: 4px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hangar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--warn);
+    }
+
+    .hangar-unit {
+      background: rgba(10, 16, 26, 0.85);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      border-left: 3px solid var(--warn);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hangar-unit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .hangar-unit-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .hangar-unit-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .equipment-panel {
+      margin-top: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .equipment-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .equipment-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .equipment-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .equipment-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .equipment-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .equipment-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .gear-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .gear-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .gear-name {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .gear-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .loadout-slot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .loadout-slot-cell-wide {
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 520px) {
+      .loadout-slot-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .loadout-slot-cell {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .loadout-slot-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .loadout-slot-val {
+      color: var(--text-main);
+      font-weight: 600;
+      word-break: break-word;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .bc-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      line-height: 1.3;
+    }
+
+    .bc-tag-b {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .bc-tag-c {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .gear-card-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .gear-combo-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .gear-combo-row .form-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .bc-select {
+      width: 42px;
+      flex: 0 0 42px;
+      height: 32px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0 4px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--accent);
+    }
+
+    .bc-select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .gear-legend-bottom {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: pre;
+      padding-top: 2px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 6, 12, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 16px 12px 96px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 680px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      max-height: calc(100dvh - 112px);
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      margin: auto;
+    }
+
+    .modal-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1 1 auto;
+    }
+
+    .modal-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .modal-foot-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 540px) {
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .autocomplete-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 80;
+      background: #0b1322;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      margin-top: 4px;
+      max-height: 220px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+    }
+
+    .autocomplete-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .autocomplete-item:last-child {
+      border-bottom: none;
+    }
+
+    .autocomplete-item:hover {
+      background: var(--accent-soft);
+    }
+
+    .ac-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .ac-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .ship-picker-list {
+      max-height: 230px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ship-pick-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      border-left: none;
+      border-right: none;
+      border-top: none;
+      text-align: left;
+    }
+
+    .ship-pick-item:last-child {
+      border-bottom: none;
+    }
+
+    .ship-pick-item:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .ship-pick-item.selected {
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+    }
+
+    .slot-editor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slot-editor-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .legal-footer {
+      max-width: 1380px;
+      margin: 24px auto 32px;
+      padding: 14px 18px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      background: #0f293a;
+      border: 1px solid var(--accent);
+      color: #e0f2fe;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">ON</div>
+      <div>
+        <div class="brand-title">
+          <span>OrgaNicer</span>
+          <span class="brand-tag">Star Citizen • Discord Embeds</span>
+        </div>
+        <div class="brand-sub">Event-, Flotten-, Hangar-, Ausrüstungs- &amp; Crew-Planer</div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="handle-box">
+        <label class="handle-label" for="rsiHandleInput">Dein RSI-Handle:</label>
+        <input
+          id="rsiHandleInput"
+          class="handle-input"
+          type="text"
+          placeholder="z. B. Commander_Vex"
+          maxlength="40"
+        />
+      </div>
+
+      <div class="handle-box">
+        <label class="handle-label" for="discordWebhookInput">Discord Webhook:</label>
+        <input
+          id="discordWebhookInput"
+          class="handle-input webhook-input"
+          type="password"
+          placeholder="https://discord.com/api/webhooks/..."
+          autocomplete="off"
+        />
+        <button id="toggleWebhookVisBtn" class="btn btn-sm" type="button" title="Webhook ein-/ausblenden">👁️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <span class="sidebar-title">Geplante Events</span>
+        <button id="openNewEventBtn" class="btn btn-sm btn-primary" type="button">+ Neues Event</button>
+      </div>
+      <div id="eventList" class="event-list"></div>
+    </aside>
+
+    <section class="workspace">
+      <div id="eventBanner" class="event-banner"></div>
+
+      <div class="fleet-header">
+        <h2 class="fleet-title">Schiffe, Trupps &amp; Hangar-Aufstellung</h2>
+        <button id="openAddShipBtn" class="btn btn-primary" type="button">+ Schiff / Trupp hinzufügen</button>
+      </div>
+
+      <div id="shipsGrid" class="ships-grid"></div>
+
+      <section id="equipmentPanel" class="equipment-panel"></section>
+    </section>
+  </main>
+
+  <footer class="legal-footer">
+    <div>
+      <strong>Datenschutz &amp; Kostenfreiheit:</strong> Alle Daten (Events, Missionen, notwendige Ausrüstung, Schiffe, Hangar-Einheiten, Ausrüstung, RSI-Handles &amp; Discord-Webhook) werden lokal in deinem Browser (<code>localStorage</code>) gespeichert. Beim Klicken auf „An Discord senden“ werden die strukturierten Embeds direkt an deine eingetragene Discord-Webhook-URL gesendet.
+    </div>
+    <div>
+      <strong>Fan-Projekt-Hinweis:</strong> This is an unofficial Star Citizen fansite, not affiliated with the Cloud Imperium group of companies. All content on this site not authored by its host or users are property of their respective owners.
+    </div>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- MODAL 1: NEUES EVENT / EVENT BEARBEITEN -->
+  <div id="eventModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 id="eventModalTitle" class="modal-title">Neues Event anlegen</h3>
+        <button class="btn btn-sm" type="button" data-close-modal="eventModal">✕</button>
+      </div>
+
+      <div class="modal-tabs" role="tablist" aria-label="Event-Bereiche">
+        <button class="modal-tab-btn active" type="button" role="tab" aria-selected="true" data-event-tab="details">
+          1. Event &amp; Missionen
+        </button>
+        <button class="modal-tab-btn" type="button" role="tab" aria-selected="false" data-event-tab="required-gear">
+          2. Notwendige Ausrüstung <span id="reqGearTabCount" class="modal-tab-count">0</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div id="eventTabDetails" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="form-group">
+            <label class="form-label" for="evTitle">Event-Titel</label>
+            <input id="evTitle" class="form-input" type="text" placeholder="z. B. Executive Hangar Run / Valakar Op" />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="evCategory">Einsatz-Kategorie</label>
+              <select id="evCategory" class="form-select"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="evDateTime">Datum &amp; Uhrzeit (deutsche Zeit)</label>
+              <input id="evDateTime" class="form-input" type="text" placeholder="z. B. Fr. 20:00 Uhr" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="evMeetingPoint">Treffpunkt / Ausgangspunkt</label>
+            <input
+              id="evMeetingPoint"
+              class="form-input"
+              type="text"
+              autocomplete="off"
+              placeholder="Tippe z. B. Ser, Lev, Pyro, Nyx oder Grim..."
+            />
+            <div id="meetingAutocomplete" class="autocomplete-list" style="display:none;"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="evDesc">Kurzbeschreibung / Briefing</label>
+            <textarea id="evDesc" class="form-textarea" rows="2" placeholder="Ablauf, Funk-Disziplin, Ausrüstung..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Geplante Missionen verwalten</label>
+            <div class="form-row-2">
+              <input
+                id="newMissionTitle"
+                class="form-input"
+                type="text"
+                placeholder="z. B. Executive Hangar / Valakar Specimen"
+              />
+              <select id="newMissionSystem" class="form-select">
+                <option value="Stanton">System: Stanton</option>
+                <option value="Pyro">System: Pyro</option>
+                <option value="Nyx">System: Nyx</option>
+                <option value="Systemübergreifend">System: Systemübergreifend</option>
+              </select>
+            </div>
+            <div style="display:flex; justify-content:flex-end; margin-top:6px;">
+              <button id="addMissionDraftBtn" class="btn btn-sm" type="button">+ Mission zur Liste hinzufügen</button>
+            </div>
+            <div id="missionDraftList" class="slot-editor-list" style="margin-top:8px;"></div>
+          </div>
+        </div>
+
+        <div id="eventTabRequiredGear" style="display:none; flex-direction:column; gap:14px;">
+          <div style="font-size:12px; color:var(--text-muted);">
+            Pflicht-Items, Keycards oder Spezial-Ausrüstung spezifizieren, <strong>Quantität</strong> festlegen und direkt einem <strong>Spieler (RSI-Handle)</strong> zuweisen.
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Schnellauswahl häufiger Event-Items</label>
+            <div class="quick-preset-row">
+              <button class="btn btn-sm" type="button" data-quick-req="Comp Board (Executive Hangar)|1x|Für Executive Hangar">
+                + Comp Board (Exec Hangar)
+              </button>
+              <button class="btn btn-sm" type="button" data-quick-req="Specimen Card (Valakar)|1x|Für Valakar">
+                + Specimen Card (Valakar)
+              </button>
+              <button class="btn btn-sm" type="button" data-quick-req="Fuse / Zugangskarte|2x|Tür-/Facility-Zugang">
+                + Fuse / Keycard
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="newReqGearName">Item / Karte / Spezial-Ausrüstung</label>
+            <input
+              id="newReqGearName"
+              class="form-input"
+              type="text"
+              autocomplete="off"
+              placeholder="Tippe z. B. Comp Board, Specimen Card, Valakar, Executive..."
+            />
+            <div id="reqGearAutocomplete" class="autocomplete-list" style="display:none;"></div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="newReqGearQty">Quantität / Anzahl</label>
+              <input id="newReqGearQty" class="form-input" type="text" placeholder="z. B. 1x, 5x, 10 SCU" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="newReqGearAssignee">Spieler zuweisen (RSI-Handle)</label>
+              <div style="display:flex; gap:6px;">
+                <input id="newReqGearAssignee" class="form-input" type="text" placeholder="z. B. Commander_Vex" />
+                <button id="useMyHandleReqBtn" class="btn btn-sm" type="button" title="Mein Handle übernehmen">Ich</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="newReqGearNote">Hinweis / Zweck (optional)</label>
+            <input id="newReqGearNote" class="form-input" type="text" placeholder="z. B. Für Executive Hangar / Valakar" />
+          </div>
+
+          <div style="display:flex; justify-content:flex-end;">
+            <button id="addReqGearDraftBtn" class="btn btn-sm btn-primary" type="button">+ Notwendige Ausrüstung hinzufügen</button>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Notwendige Ausrüstung &amp; Spieler-Zuweisungen</label>
+            <div id="reqGearDraftList" class="slot-editor-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <div class="modal-foot-actions">
+          <button class="btn" type="button" data-close-modal="eventModal">Abbrechen</button>
+          <button id="saveEventBtn" class="btn btn-primary" type="button">Event speichern</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: SCHIFF / TRUPP HINZUFÜGEN -->
+  <div id="shipModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shipModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 id="shipModalTitle" class="modal-title">Schiff oder Trupp zur Aufstellung hinzufügen</h3>
+        <button class="btn btn-sm" type="button" data-close-modal="shipModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="shipManufacturerSelect">1. Hersteller filtern (A–Z)</label>
+          <select id="shipManufacturerSelect" class="form-select"></select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="shipSearchInput">2. Schiff / Fahrzeug / Trupp suchen</label>
+          <input
+            id="shipSearchInput"
+            class="form-input"
+            type="text"
+            placeholder="z. B. Perseus, Polaris, Idris, Ursa, Lynx, Reclaimer..."
+          />
+        </div>
+
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label class="form-label">3. Eintrag auswählen (A–Z)</label>
+            <span id="shipMatchCount" style="font-size:12px; color:var(--accent); font-weight:700;"></span>
+          </div>
+          <div id="shipPickerList" class="ship-picker-list"></div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="shipWingSelect">Wing / Staffel</label>
+            <select id="shipWingSelect" class="form-select">
+              <option value="Alpha Wing (Lead / Heavy)">Alpha Wing (Lead / Heavy)</option>
+              <option value="Bravo Wing (Escort / Combat)">Bravo Wing (Escort / Combat)</option>
+              <option value="Charlie Wing (Industry / Logistics)">Charlie Wing (Industry / Logistics)</option>
+              <option value="Delta Wing (Medical / Recon)">Delta Wing (Medical / Recon)</option>
+              <option value="Ground / Marine Squad">Ground / Marine Squad</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="shipCallsignInput">Schiffsname / Rufzeichen (optional)</label>
+            <input id="shipCallsignInput" class="form-input" type="text" placeholder="z. B. UEE Aegis / Hammer-1" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Crew-Rollen anpassen &amp; eigene Rolle hinzufügen</label>
+          <div id="draftSlotsList" class="slot-editor-list"></div>
+          <div class="inline-add-role">
+            <input
+              id="draftCustomRoleInput"
+              type="text"
+              placeholder="Benutzerdefinierte Rolle eingeben (z. B. Torpedo Lead)..."
+            />
+            <button id="addDraftRoleBtn" class="btn btn-sm" type="button">+ Rolle</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <div class="modal-foot-actions">
+          <button class="btn" type="button" data-close-modal="shipModal">Abbrechen</button>
+          <button id="confirmAddShipBtn" class="btn btn-primary" type="button">Zur Aufstellung hinzufügen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: SCHIFF IM SCHIFF / HANGAR-EINHEIT HINZUFÜGEN -->
+  <div id="hangarModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hangarModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 id="hangarModalTitle" class="modal-title">Schiff / Fahrzeug im Schiff ergänzen</h3>
+        <button class="btn btn-sm" type="button" data-close-modal="hangarModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="hangarParentInfo" style="font-size:13px; color:var(--warn); font-weight:600;"></div>
+
+        <div class="form-group">
+          <label class="form-label" for="hangarManufacturerSelect">Hersteller filtern (A–Z)</label>
+          <select id="hangarManufacturerSelect" class="form-select"></select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="hangarSearchInput">Bord-Schiff / Snub / Fahrzeug suchen</label>
+          <input
+            id="hangarSearchInput"
+            class="form-input"
+            type="text"
+            placeholder="z. B. Ursa, Medivac, Lynx, Pisces, Gladius, Razor..."
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Bord-Einheit auswählen (A–Z)</label>
+          <div id="hangarPickerList" class="ship-picker-list"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="hangarBayLabel">Hangar- / Deck-Bezeichnung (optional)</label>
+          <input id="hangarBayLabel" class="form-input" type="text" placeholder="z. B. Main Hangar Bay 01 / Vehicle Deck" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Rollen für diese Bord-Einheit</label>
+          <div id="hangarSlotsList" class="slot-editor-list"></div>
+          <div class="inline-add-role">
+            <input
+              id="hangarCustomRoleInput"
+              type="text"
+              placeholder="Eigene Rolle für Bord-Schiff (z. B. Deck Chief, Scout)..."
+            />
+            <button id="addHangarRoleBtn" class="btn btn-sm" type="button">+ Rolle</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <div class="modal-foot-actions">
+          <button class="btn" type="button" data-close-modal="hangarModal">Abbrechen</button>
+          <button id="confirmAddHangarBtn" class="btn btn-primary" type="button">Als Unterpunkt hinzufügen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: AUSRÜSTUNG / LOADOUT FÜR EVENT -->
+  <div id="equipmentModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="equipmentModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 id="equipmentModalTitle" class="modal-title">Ausrüstung / Loadout anlegen</h3>
+        <button class="btn btn-sm" type="button" data-close-modal="equipmentModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="gearTitleInput">Loadout- / Paket-Bezeichnung</label>
+          <input id="gearTitleInput" class="form-input" type="text" placeholder="z. B. Bunker Assault / Pyro Mining" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="gearWeapon1Input">Waffe 1</label>
+            <div class="gear-combo-row">
+              <input
+                id="gearWeapon1Input"
+                class="form-input"
+                type="text"
+                autocomplete="off"
+                data-gear-ac="weapon"
+                placeholder="z. B. Karna Rifle, FS-9 LMG..."
+              />
+              <select id="gearWeapon1Type" class="bc-select" aria-label="Waffe 1 Typ (B oder C)">
+                <option value="B">B</option>
+                <option value="C">C</option>
+              </select>
+            </div>
+            <div class="autocomplete-list" style="display:none;"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="gearWeapon2Input">Waffe 2</label>
+            <div class="gear-combo-row">
+              <input
+                id="gearWeapon2Input"
+                class="form-input"
+                type="text"
+                autocomplete="off"
+                data-gear-ac="weapon"
+                placeholder="z. B. Karna Rifle, P4-AR Rifle..."
+              />
+              <select id="gearWeapon2Type" class="bc-select" aria-label="Waffe 2 Typ (B oder C)">
+                <option value="B">B</option>
+                <option value="C">C</option>
+              </select>
+            </div>
+            <div class="autocomplete-list" style="display:none;"></div>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="gearArmorInput">Rüstung</label>
+            <div class="gear-combo-row">
+              <input
+                id="gearArmorInput"
+                class="form-input"
+                type="text"
+                autocomplete="off"
+                data-gear-ac="armor"
+                placeholder="z. B. Palatino Armor, Pembroke Armor..."
+              />
+              <select id="gearArmorType" class="bc-select" aria-label="Rüstung Typ (B oder C)">
+                <option value="B">B</option>
+                <option value="C">C</option>
+              </select>
+            </div>
+            <div class="autocomplete-list" style="display:none;"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="gearSidearmMedInput">Pistole</label>
+            <div class="gear-combo-row">
+              <input
+                id="gearSidearmMedInput"
+                class="form-input"
+                type="text"
+                autocomplete="off"
+                data-gear-ac="sidearm"
+                placeholder="z. B. Coda Pistol, Lifesaver MedGun..."
+              />
+              <select id="gearSidearmType" class="bc-select" aria-label="Pistole Typ (B oder C)">
+                <option value="B">B</option>
+                <option value="C">C</option>
+              </select>
+            </div>
+            <div class="autocomplete-list" style="display:none;"></div>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="gearTool1Input">Werkzeug 1</label>
+            <input
+              id="gearTool1Input"
+              class="form-input"
+              type="text"
+              autocomplete="off"
+              data-gear-ac="tool"
+              placeholder="z. B. Pyro RYT Multi-Tool + TruHold Tractor Beam..."
+            />
+            <div class="autocomplete-list" style="display:none;"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="gearTool2Input">Werkzeug 2</label>
+            <input
+              id="gearTool2Input"
+              class="form-input"
+              type="text"
+              autocomplete="off"
+              data-gear-ac="tool"
+              placeholder="z. B. Pyro RYT Multi-Tool + OxyTorch Cutter..."
+            />
+            <div class="autocomplete-list" style="display:none;"></div>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="gearMiningGadgetInput">Mining Gadgets</label>
+            <input
+              id="gearMiningGadgetInput"
+              class="form-input"
+              type="text"
+              autocomplete="off"
+              data-gear-ac="mining"
+              placeholder="z. B. BoreMax, Okunis, OptiMax, Sabir, Stalwart, WaveShift..."
+            />
+            <div class="autocomplete-list" style="display:none;"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="gearMedicalInput">Medizin</label>
+            <input
+              id="gearMedicalInput"
+              class="form-input"
+              type="text"
+              autocomplete="off"
+              data-gear-ac="medical"
+              placeholder="z. B. MedPen (Hemozal), OpioPen (Roxaphen)..."
+            />
+            <div class="autocomplete-list" style="display:none;"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="gearExtraInput">Zusatz / Verpflegung (Trinken, Attachments, Granaten, Muni)</label>
+          <input
+            id="gearExtraInput"
+            class="form-input"
+            type="text"
+            autocomplete="off"
+            data-gear-ac="extra"
+            placeholder="z. B. Cruz Lux / Fizz, Holo-Visier, Schalldämpfer, Granaten, Magazine..."
+          />
+          <div class="autocomplete-list" style="display:none;"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="gearNoteInput">Hinweis / Einsatzweck (optional)</label>
+          <input id="gearNoteInput" class="form-input" type="text" placeholder="z. B. Für Pyro-Hitze / Bunker / Bord-Lager" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span class="gear-legend-bottom">C = Crafted  &amp;  B = Base</span>
+        <div class="modal-foot-actions">
+          <button class="btn" type="button" data-close-modal="equipmentModal">Abbrechen</button>
+          <button id="saveGearBtn" class="btn btn-primary" type="button">Ausrüstung speichern</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "organicer_state_v1";
+
+      const CATEGORIES = [
+        { id: "combat-fleet", label: "Combat / Fleet", css: "cat-combat-fleet", color: 0xef4444 },
+        { id: "pvp-bounty", label: "PvP / Bounty", css: "cat-pvp-bounty", color: 0xf97316 },
+        { id: "mining", label: "Mining", css: "cat-mining", color: 0xf59e0b },
+        { id: "salvage", label: "Salvage", css: "cat-salvage", color: 0x84cc16 },
+        { id: "cargo-hauling", label: "Cargo / Hauling", css: "cat-cargo-hauling", color: 0x38bdf8 },
+        { id: "medical-rescue", label: "Medical / Rescue", css: "cat-medical-rescue", color: 0x22c55e },
+        { id: "ground-ops", label: "Ground Ops / FPS", css: "cat-ground-ops", color: 0xa855f7 },
+        { id: "exploration", label: "Exploration", css: "cat-exploration", color: 0x14b8a6 },
+        { id: "training", label: "Training / Übung", css: "cat-training", color: 0x94a3b8 }
+      ];
+
+      const WING_ORDER = [
+        "Alpha Wing (Lead / Heavy)",
+        "Bravo Wing (Escort / Combat)",
+        "Charlie Wing (Industry / Logistics)",
+        "Delta Wing (Medical / Recon)",
+        "Ground / Marine Squad"
+      ];
+
+      const REQUIRED_GEAR_SUGGESTIONS = [
+        {
+          name: "Comp Board (Executive Hangar)",
+          cat: "Executive Hangar • Zugangs-/Comp-Board",
+          defaultQty: "1x",
+          defaultNote: "Für Executive Hangar",
+          aliases: ["comp", "comp board", "chop", "executive", "hangar", "exec", "card", "keycard"]
+        },
+        {
+          name: "Specimen Card (Valakar)",
+          cat: "Valakar • Specimen-Karte / Zugang",
+          defaultQty: "1x",
+          defaultNote: "Für Valakar",
+          aliases: ["specimen", "speciem", "valakar", "karte", "card", "probe"]
+        },
+        {
+          name: "Fuse / Zugangskarte",
+          cat: "Facility / Bunker / Outpost Keycard",
+          defaultQty: "1x",
+          defaultNote: "Tür-/Facility-Zugang",
+          aliases: ["fuse", "keycard", "karte", "access", "sicherung"]
+        },
+        {
+          name: "Geist / Datapad / Code-Item",
+          cat: "Mission / Objective Item",
+          defaultQty: "1x",
+          defaultNote: "Missions-Pflichtitem",
+          aliases: ["data", "datapad", "code", "objective", "item"]
+        }
+      ];
+
+      const LOCATIONS = [
+        { name: "Seraphim Station", system: "Stanton", info: "Crusader Orbit (LEO) • Station" },
+        { name: "Orison", system: "Stanton", info: "Crusader • Landezone" },
+        { name: "Cru L1 (Ambitious Dream Station)", system: "Stanton", info: "Crusader Lagrange L1 • Rest & Refuel" },
+        { name: "Cru L4 (Shallow Fields Station)", system: "Stanton", info: "Crusader Lagrange L4 • Rest & Refuel" },
+        { name: "Cru L5 (Beautiful Glen Station)", system: "Stanton", info: "Crusader Lagrange L5 • Rest & Refuel" },
+        { name: "Grim HEX", system: "Stanton", info: "Yela Asteroid Belt • Outlaw Hub" },
+        { name: "Everus Harbor", system: "Stanton", info: "Hurston Orbit (LEO) • Station" },
+        { name: "Lorville", system: "Stanton", info: "Hurston • Landezone" },
+        { name: "Hur L1 (Green Glade Station)", system: "Stanton", info: "Hurston Lagrange L1 • Rest & Refuel" },
+        { name: "Hur L2 (Faithful Dream Station)", system: "Stanton", info: "Hurston Lagrange L2 • Rest & Refuel" },
+        { name: "Hur L3 (Thundering Express Station)", system: "Stanton", info: "Hurston Lagrange L3 • Rest & Refuel" },
+        { name: "Hur L4 (Melodic Fields Station)", system: "Stanton", info: "Hurston Lagrange L4 • Rest & Refuel" },
+        { name: "Hur L5 (High Victory Station)", system: "Stanton", info: "Hurston Lagrange L5 • Rest & Refuel" },
+        { name: "Baijini Point", system: "Stanton", info: "ArcCorp Orbit (LEO) • Station" },
+        { name: "Area18", system: "Stanton", info: "ArcCorp • Landezone" },
+        { name: "Arc L1 (Wide Forest Station)", system: "Stanton", info: "ArcCorp Lagrange L1 • Rest & Refuel" },
+        { name: "Arc L2 (Lively Pathway Station)", system: "Stanton", info: "ArcCorp Lagrange L2 • Rest & Refuel" },
+        { name: "Arc L3 (Faint Glen Station)", system: "Stanton", info: "ArcCorp Lagrange L3 • Rest & Refuel" },
+        { name: "Arc L4 (Faint Glen / Orbit)", system: "Stanton", info: "ArcCorp Lagrange L4 • Rest & Refuel" },
+        { name: "Arc L5 (Yellow Core Station)", system: "Stanton", info: "ArcCorp Lagrange L5 • Rest & Refuel" },
+        { name: "Port Tressler", system: "Stanton", info: "microTech Orbit (LEO) • Station" },
+        { name: "New Babbage", system: "Stanton", info: "microTech • Landezone" },
+        { name: "Mic L1 (Shallow Fields Station)", system: "Stanton", info: "microTech Lagrange L1 • Rest & Refuel" },
+        { name: "Mic L2 (Long Forest Station)", system: "Stanton", info: "microTech Lagrange L2 • Rest & Refuel" },
+        { name: "Mic L3 (Endless Odyssey Station)", system: "Stanton", info: "microTech Lagrange L3 • Rest & Refuel" },
+        { name: "Mic L4 (Green Glade Station)", system: "Stanton", info: "microTech Lagrange L4 • Rest & Refuel" },
+        { name: "Mic L5 (Modern Icarus Station)", system: "Stanton", info: "microTech Lagrange L5 • Rest & Refuel" },
+        { name: "Stanton – Pyro Jump Point", system: "Stanton", info: "System-Sprungpunkt nach Pyro" },
+        { name: "Ruin Station", system: "Pyro", info: "Pyro I Orbit • Major Hub" },
+        { name: "Checkmate Station", system: "Pyro", info: "Pyro V Orbit • Station" },
+        { name: "Orbituary Station", system: "Pyro", info: "Pyro IV Orbit • Station" },
+        { name: "Patch City", system: "Pyro", info: "Pyro Station • Outlaw / Industrial" },
+        { name: "Rat's Nest", system: "Pyro", info: "Pyro • Outpost / Hideout" },
+        { name: "Gaslight", system: "Pyro", info: "Pyro • Station" },
+        { name: "Megumi Refueling", system: "Pyro", info: "Pyro • Refuel / Service" },
+        { name: "Pyro – Stanton Jump Point", system: "Pyro", info: "System-Sprungpunkt nach Stanton" },
+        { name: "Pyro – Nyx Jump Point", system: "Pyro", info: "System-Sprungpunkt nach Nyx" },
+        { name: "Levski", system: "Nyx", info: "Delamar (Glaciem Ring) • Haupt-Hub" },
+        { name: "Delamar", system: "Nyx", info: "Asteroid im Glaciem Ring" },
+        { name: "Glaciem Ring", system: "Nyx", info: "Dichtes Asteroidenfeld • Mining / Ops" },
+        { name: "Keeger Belt", system: "Nyx", info: "Äußerer Asteroidengürtel" },
+        { name: "Nyx I", system: "Nyx", info: "Innerer Planet" },
+        { name: "Nyx II", system: "Nyx", info: "Planet im Nyx-System" },
+        { name: "Nyx III", system: "Nyx", info: "Gasriese im Nyx-System" },
+        { name: "Nyx – Pyro Jump Point", system: "Nyx", info: "System-Sprungpunkt nach Pyro" },
+        { name: "Nyx – Castra Jump Point", system: "Nyx", info: "System-Sprungpunkt nach Castra" },
+        { name: "Nyx – Virgil Jump Point", system: "Nyx", info: "System-Sprungpunkt nach Virgil" }
+      ];
+
+      const GEAR_SUGGESTIONS = {
+        weapon: [
+          { name: "Karna Rifle", cat: "Laser Assault Rifle (Kastak Arms)", aliases: ["car", "karna", "laser", "rifle", "sturm"] },
+          { name: "MaxLift Tractor Beam", cat: "Heavy Tractor Weapon Slot", aliases: ["max", "maxlift", "tractor", "beam", "cargo"] },
+          { name: "Cambio SRT", cat: "Salvage / Repair Weapon Slot", aliases: ["cam", "cambio", "srt", "salvage", "repair", "hull"] },
+          { name: "FS-9 LMG", cat: "Ballistic Light Machine Gun (Behring)", aliases: ["fs9", "fs-9", "lmg", "mg", "ballistic"] },
+          { name: "P4-AR Rifle", cat: "Ballistic Assault Rifle (Behring)", aliases: ["p4", "ar", "rifle", "ballistic"] },
+          { name: "P8-AR Rifle", cat: "Semi-Auto Precision Rifle (Behring)", aliases: ["p8-ar", "p8ar", "rifle", "precision", "dmr"] },
+          { name: "Gallant Rifle", cat: "Laser Assault Rifle (Klaus & Werner)", aliases: ["gal", "gallant", "rifle", "laser", "burst"] },
+          { name: "S71 Rifle", cat: "Ballistic Precision Rifle (Gemini)", aliases: ["s71", "rifle", "precision", "ballistic"] },
+          { name: "Arlington Rifle", cat: "Lever-Action Precision Rifle (Hedeby)", aliases: ["arl", "arlington", "rifle", "lever", "precision"] },
+          { name: "CQ7 Rifle", cat: "Close-Quarters Rifle (Behring)", aliases: ["cq7", "cq-7", "rifle", "cqb", "close"] },
+          { name: "Parallax Energy Assault Rifle", cat: "Energy Assault Rifle (V.O.L.T.)", aliases: ["par", "parallax", "energy", "laser", "rifle"] },
+          { name: "Skarnov Rifle", cat: "Energy Assault Rifle (Lightning Bolt Co.)", aliases: ["ska", "skarnov", "energy", "laser", "rifle"] },
+          { name: "Killshot Rifle", cat: "Ballistic Assault Rifle (Grey's Market)", aliases: ["kil", "killshot", "ballistic", "rifle"] },
+          { name: "P8-SC SMG", cat: "Ballistic SMG (Behring)", aliases: ["p8-sc", "p8sc", "smg", "mp", "ballistic"] },
+          { name: "C54 SMG", cat: "Ballistic SMG (Gemini)", aliases: ["c54", "smg", "mp", "ballistic"] },
+          { name: "Custodian SMG", cat: "Laser SMG (Kastak Arms)", aliases: ["cus", "custodian", "smg", "mp", "laser"] },
+          { name: "Lumin V SMG", cat: "Energy SMG (Klaus & Werner / V.O.L.T.)", aliases: ["lum", "lumin", "smg", "mp", "energy"] },
+          { name: "Quartz SMG", cat: "High-RoF Energy SMG (V.O.L.T.)", aliases: ["qua", "quartz", "smg", "mp"] },
+          { name: "Ripper SMG", cat: "Energy SMG (Grey's Market)", aliases: ["rip", "ripper", "smg", "mp", "energy"] },
+          { name: "Pulverizer LMG", cat: "Ballistic LMG (Grey's Market)", aliases: ["pul", "pulverizer", "lmg", "mg", "ballistic"] },
+          { name: "F55 LMG", cat: "Ballistic LMG (Gemini)", aliases: ["f55", "lmg", "mg", "ballistic"] },
+          { name: "Demeco LMG", cat: "Energy LMG (Klaus & Werner)", aliases: ["dem", "demeco", "lmg", "mg", "energy"] },
+          { name: "Fresnel Energy LMG", cat: "Energy LMG (V.O.L.T.)", aliases: ["fre", "fresnel", "lmg", "mg", "energy"] },
+          { name: "Verdict LMG", cat: "Energy LMG (Kastak Arms)", aliases: ["ver", "verdict", "lmg", "mg", "energy"] },
+          { name: "Vendetta HMG", cat: "Super-Heavy Machine Gun (Apocalypse Arms)", aliases: ["ven", "vendetta", "hmg", "heavy", "mg"] },
+          { name: "P6-LR Sniper Rifle", cat: "Ballistic Sniper Rifle (Behring)", aliases: ["p6", "p6-lr", "sniper", "lr", "ballistic"] },
+          { name: "Scalpel Sniper Rifle", cat: "Ballistic Sniper Rifle (Kastak Arms)", aliases: ["sca", "scalpel", "sniper", "ballistic"] },
+          { name: "A03 Sniper Rifle", cat: "Ballistic Sniper Rifle (Gemini)", aliases: ["a03", "sniper", "ballistic"] },
+          { name: "Arrowhead Sniper Rifle", cat: "Laser Sniper Rifle (Klaus & Werner)", aliases: ["arr", "arrowhead", "sniper", "laser"] },
+          { name: "Atzkav Sniper Rifle", cat: "Energy Sniper Rifle (Lightning Bolt Co.)", aliases: ["atz", "atzkav", "sniper", "energy", "laser"] },
+          { name: "Zenith Laser Sniper Rifle", cat: "Laser Sniper Rifle (V.O.L.T.)", aliases: ["zen", "zenith", "sniper", "laser"] },
+          { name: "Ravager-212 Shotgun", cat: "Ballistic Twin Shotgun", aliases: ["rav", "ravager", "shotgun", "pump", "schrot"] },
+          { name: "Devastator Shotgun", cat: "Plasma / Ballistic Shotgun (Kastak Arms)", aliases: ["dev", "devastator", "shotgun", "schrot"] },
+          { name: "BR2 Shotgun", cat: "Ballistic Shotgun", aliases: ["br2", "shotgun", "schrot"] },
+          { name: "R97 Shotgun", cat: "Ballistic Shotgun (Gemini)", aliases: ["r97", "shotgun", "schrot"] },
+          { name: "Deadrig Shotgun", cat: "High-Damage Ballistic Shotgun", aliases: ["dea", "deadrig", "shotgun", "schrot"] },
+          { name: "Prism Laser Shotgun", cat: "Laser Shotgun (V.O.L.T.)", aliases: ["pri", "prism", "shotgun", "laser", "schrot"] },
+          { name: "Scourge Railgun", cat: "Heavy Anti-Vehicle Railgun (Apocalypse Arms)", aliases: ["sco", "scourge", "railgun", "heavy"] },
+          { name: "GP-33 Grenade Launcher", cat: "Grenade Launcher", aliases: ["gp33", "gp-33", "grenade", "launcher", "granat"] },
+          { name: "Animus Missile Launcher", cat: "Ballistic Missile Launcher", aliases: ["ani", "animus", "missile", "launcher", "rakete"] },
+          { name: "Boomtube Rocket Launcher", cat: "Heavy Rocket Launcher", aliases: ["boo", "boomtube", "rocket", "launcher", "rakete"] },
+          { name: "Novian Crossbow", cat: "Crossbow / Specialist", aliases: ["nov", "novian", "crossbow", "armbrust"] }
+        ],
+        sidearm: [
+          { name: "Lifesaver MedGun", cat: "Medical Pistol / Heilen", aliases: ["lif", "life", "lifesaver", "medgun", "med", "pistol", "heal"] },
+          { name: "Coda Pistol", cat: "Ballistic Revolver / Sidearm (Kastak Arms)", aliases: ["cod", "coda", "pistol", "revolver"] },
+          { name: "LH86 Pistol", cat: "Ballistic Pistol (Gemini)", aliases: ["lh86", "pistol", "ballistic"] },
+          { name: "Arclight Pistol", cat: "Laser Pistol (Klaus & Werner)", aliases: ["arc", "arclight", "laser", "pistol"] },
+          { name: "Yubarev Pistol", cat: "Ballistic Heavy Pistol (Lightning Bolt Co.)", aliases: ["yub", "yubarev", "pistol", "ballistic"] },
+          { name: "Hellion Pistol", cat: "Energy Pistol (Kastak Arms)", aliases: ["hel", "hellion", "pistol", "energy"] },
+          { name: "Pulse Laser Pistol", cat: "Laser Pistol (V.O.L.T.)", aliases: ["pul", "pulse", "pistol", "laser"] },
+          { name: "S-38 Pistol", cat: "Ballistic Pistol (Behring)", aliases: ["s38", "s-38", "pistol", "ballistic"] },
+          { name: "Salvo Frag Pistol", cat: "Ballistic Frag Pistol (Hedeby)", aliases: ["sal", "salvo", "pistol", "frag"] },
+          { name: "Tripledown Pistol", cat: "Ballistic Heavy Pistol (Grey's Market)", aliases: ["tri", "tripledown", "pistol", "ballistic"] },
+          { name: "Taser Pistol", cat: "Electron Sidearm (Preacher Armaments)", aliases: ["tas", "taser", "electron", "pistol"] }
+        ],
+        medical: [
+          { name: "MedPen (Hemozal)", cat: "MedPen • Blutung, HP & Reanimation", aliases: ["med", "medpen", "hemozal", "pen", "blutung", "revive", "heal"] },
+          { name: "AdrenaPen (Demexatrine)", cat: "MedPen • Erschöpfung & Gehirnerschütterung", aliases: ["adr", "adrenapen", "demexatrine", "pen", "adrenalin", "concussion", "med"] },
+          { name: "CorticoPen (Sterogen)", cat: "MedPen • Muskelschwäche & Atemwegs-/Brustschaden", aliases: ["cor", "corticopen", "sterogen", "pen", "brust", "torpedo", "med"] },
+          { name: "OpioPen (Roxaphen)", cat: "MedPen • Schmerzen & Beweglichkeit (Arme/Beine)", aliases: ["opi", "opiopen", "roxaphen", "pen", "schmerz", "lähmung", "med"] },
+          { name: "DetoxPen (Resurgera)", cat: "MedPen • Blutwirkstoffspiegel (BDL) & Überdosis", aliases: ["det", "detoxpen", "resurgera", "pen", "gift", "bdl", "overdose", "med"] },
+          { name: "OxyPen", cat: "Sauerstoff / Notfall-Pen", aliases: ["oxy", "oxypen", "o2", "pen", "sauerstoff"] },
+          { name: "DeconPen Xtra", cat: "Dekontaminations-Pen Xtra", aliases: ["dec", "deconpen", "xtra", "pen", "decon", "med"] }
+        ],
+        armor: [
+          { name: "Palatino Armor", cat: "Heavy Armor (Quirinus Tech)", aliases: ["pal", "palatino", "heavy", "schwer", "armor", "rüstung"] },
+          { name: "Pembroke Armor", cat: "Heavy Utility • Hitze- / Pyro-Schutz", aliases: ["pem", "pembroke", "hitze", "pyro", "heat", "heavy"] },
+          { name: "Novikov Armor", cat: "Heavy Utility • Kälte- / Weltraum-Schutz", aliases: ["nov", "novikov", "kaelte", "kälte", "cold", "heavy"] },
+          { name: "ORC-mkX Armor", cat: "Medium Armor (Clark Defense Systems)", aliases: ["orc", "mkx", "orc-mkx", "medium", "armor"] },
+          { name: "ORC-mk9 Armor", cat: "Medium Armor (Clark Defense Systems)", aliases: ["orc", "mk9", "orc-mk9", "medium", "armor"] },
+          { name: "ADP-mk4 Armor", cat: "Heavy Armor", aliases: ["adp", "mk4", "adp-mk4", "heavy", "schwer", "armor"] },
+          { name: "Morozov-SH Armor", cat: "Heavy Armor", aliases: ["mor", "morozov", "sh", "heavy", "schwer", "armor"] },
+          { name: "BUL-H4 Armor", cat: "Super Heavy Powered Armor (Clark Defense Systems)", aliases: ["bul", "bul-h4", "super", "heavy", "powered", "armor"] },
+          { name: "Aril Armor", cat: "Medium Industrial / Mining Armor (Greycat)", aliases: ["ari", "aril", "medium", "mining", "industrial", "armor"] },
+          { name: "Artimex Armor", cat: "Medium Armor (Quirinus Tech)", aliases: ["art", "artimex", "medium", "armor"] },
+          { name: "Venture Armor", cat: "Light Armor (RSI)", aliases: ["ven", "venture", "light", "leicht", "armor"] },
+          { name: "Brawler Armor", cat: "Medium Armor (Kastak Arms)", aliases: ["bra", "brawler", "medium", "armor"] },
+          { name: "DustUp Armor", cat: "Medium Armor (Kastak Arms)", aliases: ["dus", "dustup", "medium", "armor"] },
+          { name: "MCA-mk2 Armor", cat: "Medium Armor (Clark Defense Systems)", aliases: ["mca", "mk2", "medium", "armor"] },
+          { name: "Strata Armor", cat: "Medium Armor", aliases: ["str", "strata", "medium", "armor"] },
+          { name: "Defiance Armor", cat: "Heavy Armor", aliases: ["def", "defiance", "heavy", "schwer", "armor"] },
+          { name: "Slugger Armor", cat: "Heavy Armor (Kastak Arms)", aliases: ["slu", "slugger", "heavy", "schwer", "armor"] },
+          { name: "Achilles Armor", cat: "Heavy Armor (Virgil Ltd)", aliases: ["ach", "achilles", "heavy", "schwer", "armor"] },
+          { name: "AV8 Armor", cat: "Heavy Battle Armor (Erol Future Tech)", aliases: ["av8", "battle", "heavy", "armor"] },
+          { name: "Calico Armor", cat: "Light Armor (Kastak Arms)", aliases: ["cal", "calico", "light", "leicht", "armor"] },
+          { name: "Sparrow Armor", cat: "Light Armor (Kastak Arms)", aliases: ["spa", "sparrow", "light", "leicht", "armor"] },
+          { name: "PAB-4 Armor", cat: "Light Armor (Clark Defense Systems)", aliases: ["pab", "pab-4", "light", "leicht", "armor"] },
+          { name: "Field Recon Suit", cat: "Light Recon Armor (Clark Defense Systems)", aliases: ["fie", "field", "recon", "light", "leicht", "armor"] }
+        ],
+        tool: [
+          { name: "Pyro RYT Multi-Tool + TruHold Tractor Beam", cat: "Multi-Tool mit TruHold Tractor Beam Attachment", aliases: ["pyr", "pyro", "ryt", "truhold", "tru", "tractor", "cargo", "multi"] },
+          { name: "Pyro RYT Multi-Tool + OxyTorch Cutter", cat: "Multi-Tool mit OxyTorch Cutter Attachment", aliases: ["pyr", "pyro", "ryt", "oxytorch", "oxy", "cutter", "schneiden", "multi"] },
+          { name: "Pyro RYT Multi-Tool + Salvage Attachment", cat: "Multi-Tool mit Salvage Attachment", aliases: ["pyr", "pyro", "ryt", "salvage", "bergung", "multi"] },
+          { name: "Pyro RYT Multi-Tool + LifeGuard Medical", cat: "Multi-Tool mit LifeGuard Medical Attachment", aliases: ["pyr", "pyro", "ryt", "lifeguard", "medical", "med", "multi"] },
+          { name: "Pyro RYT Multi-Tool + OreBit Mining", cat: "Multi-Tool mit OreBit Mining Attachment", aliases: ["pyr", "pyro", "ryt", "orebit", "ore", "mining", "multi"] },
+          { name: "Pyro RYT Multi-Tool", cat: "Basis Multi-Tool (ohne Aufsatz)", aliases: ["pyr", "pyro", "ryt", "multi", "multitool"] },
+          { name: "Greycat Multi-Tool", cat: "Basis Multi-Tool", aliases: ["grey", "greycat", "multi", "multitool"] }
+        ],
+        mining: [
+          { name: "BoreMax", cat: "Mining Gadget • Instability -70% | Resistance +10%", aliases: ["bore", "boremax", "instability", "gadget", "mining"] },
+          { name: "Okunis", cat: "Mining Gadget • Optimal charge window +50% | Optimal charge rate +100%", aliases: ["oku", "okunis", "charge", "window", "rate", "gadget", "mining"] },
+          { name: "OptiMax", cat: "Mining Gadget • Resistance -25% | Optimal charge window -30%", aliases: ["opt", "optimax", "resistance", "gadget", "mining"] },
+          { name: "Sabir", cat: "Mining Gadget • Instability +15% | Resistance -50% | Optimal charge window +50%", aliases: ["sab", "sabir", "resistance", "window", "gadget", "mining"] },
+          { name: "Stalwart", cat: "Mining Gadget • Instability -35% | Optimal charge window -30% | Optimal charge rate +50%", aliases: ["sta", "stalwart", "instability", "rate", "gadget", "mining"] },
+          { name: "WaveShift", cat: "Mining Gadget • Instability -35% | Optimal charge window +100% | Optimal charge rate -30%", aliases: ["wav", "waveshift", "wave", "instability", "window", "gadget", "mining"] }
+        ],
+        extra: [
+          { name: "Cruz Lux / Fizz (Trinken & Snacks)", cat: "Verpflegung • Hydration & Essen", aliases: ["cruz", "lux", "fizz", "trinken", "wasser", "drink", "essen", "snack", "food", "verpflegung"] },
+          { name: "Optik / Visier (Holo / 2x–4x Scope)", cat: "Waffen-Attachment • Zieloptik", aliases: ["optik", "visier", "scope", "holo", "zoom", "attachment", "aufsatz"] },
+          { name: "Schalldämpfer / Mündungsbremse", cat: "Waffen-Attachment • Mündung", aliases: ["schall", "schalldämpfer", "suppressor", "muzzle", "mündung", "attachment", "aufsatz"] },
+          { name: "Laserpointer / Taschenlampe (Underbarrel)", cat: "Waffen-Attachment • Unterlauf", aliases: ["laser", "lampe", "flashlight", "underbarrel", "unterlauf", "attachment", "aufsatz"] },
+          { name: "Granaten (Frag / Smoke / EMP)", cat: "Wurfmittel • Granaten", aliases: ["granate", "granaten", "frag", "smoke", "rauch", "emp", "grenade"] },
+          { name: "Zusatz-Magazine / Munition", cat: "Munition • Ersatzmagazine", aliases: ["muni", "munition", "magazin", "magazine", "ammo", "nachschub"] }
+        ]
+      };
+
+      const SHIPS_DB = [
+        { name: "Aegis Avenger Stalker", mfg: "Aegis Dynamics", role: "Interdiction / Bounty", carrier: false, slots: ["Pilot"] },
+        { name: "Aegis Avenger Titan", mfg: "Aegis Dynamics", role: "Light Freight / Patrol", carrier: false, slots: ["Pilot"] },
+        { name: "Aegis Avenger Titan Renegade", mfg: "Aegis Dynamics", role: "Light Freight / Combat", carrier: false, slots: ["Pilot"] },
+        { name: "Aegis Avenger Warlock", mfg: "Aegis Dynamics", role: "EMP / Interdiction", carrier: false, slots: ["Pilot"] },
+        { name: "Aegis Eclipse", mfg: "Aegis Dynamics", role: "Stealth Bomber", carrier: false, slots: ["Pilot / Torpedoes"] },
+        { name: "Aegis Gladius", mfg: "Aegis Dynamics", role: "Light Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Aegis Gladius Dunlevy", mfg: "Aegis Dynamics", role: "Light Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Aegis Gladius Pirate", mfg: "Aegis Dynamics", role: "Light Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Aegis Gladius Valiant", mfg: "Aegis Dynamics", role: "Light Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Aegis Hammerhead", mfg: "Aegis Dynamics", role: "Anti-Fighter Corvette", carrier: false, slots: ["Pilot", "Co-Pilot / Radar & Missiles", "Top Manned Turret", "Bottom Manned Turret", "Front-Port Manned Turret", "Front-Starboard Manned Turret", "Rear-Port Manned Turret", "Rear-Starboard Manned Turret", "Engineer"] },
+        {
+          name: "Aegis Idris-M",
+          mfg: "Aegis Dynamics",
+          role: "Capital Frigate / Carrier (Spinal Railgun)",
+          carrier: true,
+          slots: [
+            "Captain / Bridge",
+            "Pilot / Spinal Railgun & Torps",
+            "Co-Pilot / Bridge",
+            "Bridge Seat 1 (Tactical / Sensors)",
+            "Bridge Seat 2 (Comms / Power)",
+            "Bridge Seat 3 (Remote / Defense)",
+            "Bridge Seat 4 (Flight / Fleet)",
+            "Manned Turret 1 (Fore Dorsal)",
+            "Manned Turret 2 (Port Beam Dorsal)",
+            "Manned Turret 3 (Starboard Beam Dorsal)",
+            "Manned Turret 4 (Port Quarter Dorsal)",
+            "Manned Turret 5 (Starboard Quarter Dorsal)",
+            "Manned Turret 6 (Port Midship Ventral)",
+            "Manned Turret 7 (Starboard Midship / Aft Ventral)",
+            "Remote Turret 1 (Port Bow Dorsal)",
+            "Remote Turret 2 (Starboard Bow Dorsal)",
+            "Remote Turret 3 (Port Quarter Ventral)",
+            "Remote Turret 4 (Starboard / Aft Ventral)",
+            "Flight Deck / Hangar Lead",
+            "Chief Engineer",
+            "Medical Officer"
+          ]
+        },
+        {
+          name: "Aegis Idris-P",
+          mfg: "Aegis Dynamics",
+          role: "Capital Frigate / Carrier (Peacekeeper)",
+          carrier: true,
+          slots: [
+            "Captain / Bridge",
+            "Pilot",
+            "Co-Pilot / Bridge",
+            "Bridge Seat 1 (Tactical / Sensors)",
+            "Bridge Seat 2 (Comms / Power)",
+            "Bridge Seat 3 (Remote / Defense)",
+            "Bridge Seat 4 (Flight / Fleet)",
+            "Manned Turret 1 (Fore Dorsal)",
+            "Manned Turret 2 (Port Beam Dorsal)",
+            "Manned Turret 3 (Starboard Beam Dorsal)",
+            "Manned Turret 4 (Port Quarter Dorsal)",
+            "Manned Turret 5 (Starboard Quarter Dorsal)",
+            "Manned Turret 6 (Port Midship Ventral)",
+            "Manned Turret 7 (Starboard Midship / Aft Ventral)",
+            "Remote Turret 1 (Port Bow Dorsal)",
+            "Remote Turret 2 (Starboard Bow Dorsal)",
+            "Remote Turret 3 (Port Quarter Ventral)",
+            "Remote Turret 4 (Starboard / Aft Ventral)",
+            "Flight Deck / Hangar Lead",
+            "Chief Engineer",
+            "Medical Officer"
+          ]
+        },
+        { name: "Aegis Javelin", mfg: "Aegis Dynamics", role: "Capital Destroyer", carrier: true, slots: ["Captain / Bridge", "Pilot", "Co-Pilot", "Main Turret 1", "Main Turret 2", "Broadside Turret 1", "Broadside Turret 2", "Torpedo / Weapon Officer", "Flight Deck / Hangar Lead", "Chief Engineer", "Medical Officer"] },
+        { name: "Aegis Nautilus", mfg: "Aegis Dynamics", role: "Area Denial / Mine Layer", carrier: false, slots: ["Pilot", "Co-Pilot / Mine Control", "Manned Turret Gunner", "Remote Turret Gunner", "Engineer"] },
+        { name: "Aegis Redeemer", mfg: "Aegis Dynamics", role: "Gunship", carrier: false, slots: ["Pilot", "Co-Pilot / Remote Nose Turret", "Top Manned Turret", "Bottom Manned Turret", "Remote Tail Turret"] },
+        { name: "Aegis Reclaimer", mfg: "Aegis Dynamics", role: "Heavy Salvage", carrier: false, slots: ["Pilot", "Co-Pilot / Remote Top Turret", "Remote Turret Station 1", "Remote Turret Station 2", "Salvage / Tractor Left", "Salvage / Tractor Right", "Claw / Muncher Operator", "Engineer"] },
+        { name: "Aegis Retaliator", mfg: "Aegis Dynamics", role: "Torpedo Bomber / Modular", carrier: false, slots: ["Pilot / Torpedoes", "Upper Forward Turret", "Upper Rear Turret", "Lower Forward Turret", "Lower Port Turret", "Lower Starboard Turret", "Engineer"] },
+        { name: "Aegis Sabre", mfg: "Aegis Dynamics", role: "Medium Stealth Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Aegis Sabre Comet", mfg: "Aegis Dynamics", role: "Stealth Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Aegis Sabre Firebird", mfg: "Aegis Dynamics", role: "Missile Stealth Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Aegis Sabre Peregrine", mfg: "Aegis Dynamics", role: "Racing / Interceptor", carrier: false, slots: ["Pilot"] },
+        { name: "Aegis Sabre Raven", mfg: "Aegis Dynamics", role: "EMP Stealth Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Aegis Tiburon", mfg: "Aegis Dynamics", role: "Heavy Gunship", carrier: false, slots: ["Pilot", "Co-Pilot / Remote Turret", "Turret Gunner 1", "Turret Gunner 2"] },
+        { name: "Aegis Vanguard Harbinger", mfg: "Aegis Dynamics", role: "Heavy Bomber Fighter", carrier: false, slots: ["Pilot", "Manned Turret Gunner"] },
+        { name: "Aegis Vanguard Hoplite", mfg: "Aegis Dynamics", role: "Dropship", carrier: false, slots: ["Pilot", "Manned Turret Gunner", "Troop 1", "Troop 2"] },
+        { name: "Aegis Vanguard Sentinel", mfg: "Aegis Dynamics", role: "Heavy Fighter / EMP", carrier: false, slots: ["Pilot", "Manned Turret Gunner"] },
+        { name: "Aegis Vanguard Warden", mfg: "Aegis Dynamics", role: "Long-Range Heavy Fighter", carrier: false, slots: ["Pilot", "Manned Turret Gunner"] },
+        { name: "Aegis Vulcan", mfg: "Aegis Dynamics", role: "Repair / Refuel / Rearm", carrier: false, slots: ["Pilot", "Co-Pilot / Remote Turret", "Drone / Support Operator"] },
+
+        { name: "Anvil Arrow", mfg: "Anvil Aerospace", role: "Light Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Anvil Asgard", mfg: "Anvil Aerospace", role: "Dropship / Heavy Transport", carrier: true, slots: ["Pilot", "Co-Pilot / Remote Turret", "Turret / Deck Lead", "Troop 1", "Troop 2"] },
+        { name: "Anvil Ballista", mfg: "Anvil Aerospace", role: "Anti-Air Ground Vehicle", carrier: false, slots: ["Driver", "Missile / Turret Operator"] },
+        { name: "Anvil C8R Pisces Rescue", mfg: "Anvil Aerospace", role: "Medical Snub / Shuttle", carrier: false, slots: ["Pilot", "Combat Medic"] },
+        { name: "Anvil C8X Pisces Expedition", mfg: "Anvil Aerospace", role: "Snub / Shuttle", carrier: false, slots: ["Pilot", "Passenger / Scout"] },
+        { name: "Anvil Carrack", mfg: "Anvil Aerospace", role: "Long-Range Expedition", carrier: true, slots: ["Pilot", "Co-Pilot / Remote Top Turret", "Command / Upper Bridge", "Cartographer / Scanner", "Front Manned Turret", "Port Manned Turret", "Starboard Manned Turret", "Hangar / Rover Lead", "Engineer"] },
+        { name: "Anvil Centurion", mfg: "Anvil Aerospace", role: "Anti-Air Ground Vehicle", carrier: false, slots: ["Driver", "Turret Gunner"] },
+        { name: "Anvil Crucible", mfg: "Anvil Aerospace", role: "Heavy Repair / Support", carrier: true, slots: ["Pilot", "Co-Pilot / Repair Bridge", "Turret Gunner", "Engineer"] },
+        { name: "Anvil F7A Hornet Mk II", mfg: "Anvil Aerospace", role: "Military Medium Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Anvil F7C Hornet Mk II", mfg: "Anvil Aerospace", role: "Medium Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Anvil F7C-M Super Hornet Mk II", mfg: "Anvil Aerospace", role: "Medium Fighter", carrier: false, slots: ["Pilot", "Ball Turret Gunner"] },
+        { name: "Anvil F7C-R Hornet Tracker Mk II", mfg: "Anvil Aerospace", role: "Pathfinder / Recon", carrier: false, slots: ["Pilot"] },
+        { name: "Anvil F7C-S Hornet Ghost Mk II", mfg: "Anvil Aerospace", role: "Stealth Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Anvil F8C Lightning", mfg: "Anvil Aerospace", role: "Heavy Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Anvil Gladiator", mfg: "Anvil Aerospace", role: "Dive Bomber", carrier: false, slots: ["Pilot", "Manned Turret Gunner"] },
+        { name: "Anvil Hawk", mfg: "Anvil Aerospace", role: "Light Fighter / Bounty", carrier: false, slots: ["Pilot"] },
+        { name: "Anvil Hurricane", mfg: "Anvil Aerospace", role: "Heavy Fighter / Turret", carrier: false, slots: ["Pilot", "Manned Turret Gunner"] },
+        { name: "Anvil Legionnaire", mfg: "Anvil Aerospace", role: "Boarding / Dropship", carrier: false, slots: ["Pilot", "Co-Pilot / Remote Turret", "Breacher / Marine Squad"] },
+        { name: "Anvil Liberator", mfg: "Anvil Aerospace", role: "Long-Range Vehicle/Ship Transport", carrier: true, slots: ["Pilot", "Co-Pilot / Remote Turret", "Deck / Cargo Master"] },
+        { name: "Anvil Paladin", mfg: "Anvil Aerospace", role: "Gunship", carrier: false, slots: ["Pilot", "Co-Pilot / Remote Turret", "Quad S5 Turret Gunner", "Remote Turret Gunner"] },
+        { name: "Anvil Pisces C8", mfg: "Anvil Aerospace", role: "Snub Craft", carrier: false, slots: ["Pilot"] },
+        { name: "Anvil Spartan", mfg: "Anvil Aerospace", role: "Ground Troop Transport", carrier: false, slots: ["Driver", "Remote Turret Gunner", "Troop 1", "Troop 2"] },
+        { name: "Anvil Terrapin", mfg: "Anvil Aerospace", role: "Armored Recon / Scanner", carrier: false, slots: ["Pilot", "Scanner Operator"] },
+        { name: "Anvil Terrapin Medic", mfg: "Anvil Aerospace", role: "Armored Medical / Evac", carrier: false, slots: ["Pilot", "Combat Medic"] },
+        { name: "Anvil Valkyrie", mfg: "Anvil Aerospace", role: "Dropship / Ground Assault", carrier: true, slots: ["Pilot", "Co-Pilot / Remote Turrets", "Top Manned Turret", "Bottom Manned Turret", "Door Gunner Left", "Door Gunner Right", "Troop 1", "Troop 2"] },
+
+        { name: "Argo Mole", mfg: "Argo Astronautics", role: "Multi-Crew Mining", carrier: false, slots: ["Pilot", "Center Mining Laser", "Port Mining Laser", "Starboard Mining Laser"] },
+        { name: "Argo MPUV Cargo", mfg: "Argo Astronautics", role: "Snub Transport", carrier: false, slots: ["Pilot"] },
+        { name: "Argo MPUV Personnel", mfg: "Argo Astronautics", role: "Snub Shuttle", carrier: false, slots: ["Pilot", "Passenger / Troop"] },
+        { name: "Argo MPUV Tractor", mfg: "Argo Astronautics", role: "Snub Tractor", carrier: false, slots: ["Pilot / Tractor"] },
+        { name: "Argo RAFT", mfg: "Argo Astronautics", role: "Medium Cargo Hauler", carrier: false, slots: ["Pilot", "Co-Pilot / Tractor & Remote Turret"] },
+        { name: "Argo SRV", mfg: "Argo Astronautics", role: "Tractor / Towing / Rescue", carrier: false, slots: ["Pilot / Tractor"] },
+
+        { name: "Consolidated Outland Mustang Alpha", mfg: "Consolidated Outland", role: "Starter / Light Freight", carrier: false, slots: ["Pilot"] },
+        { name: "Consolidated Outland Mustang Beta", mfg: "Consolidated Outland", role: "Pathfinder / Touring", carrier: false, slots: ["Pilot"] },
+        { name: "Consolidated Outland Mustang Delta", mfg: "Consolidated Outland", role: "Light Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Consolidated Outland Mustang Gamma", mfg: "Consolidated Outland", role: "Racing", carrier: false, slots: ["Pilot"] },
+        { name: "Consolidated Outland Nomad", mfg: "Consolidated Outland", role: "Light Utility / Pickup", carrier: false, slots: ["Pilot"] },
+        { name: "Consolidated Outland Pioneer", mfg: "Consolidated Outland", role: "Outpost / Base Building", carrier: true, slots: ["Captain / Bridge", "Pilot", "Co-Pilot / Turret", "Construction / Drone Lead", "Engineer"] },
+
+        { name: "Crusader A1 Spirit", mfg: "Crusader Industries", role: "Bomber", carrier: false, slots: ["Pilot / Bombs", "Co-Pilot / Remote Tail Turret"] },
+        { name: "Crusader A2 Hercules", mfg: "Crusader Industries", role: "Heavy Bomber / Transport", carrier: true, slots: ["Pilot", "Co-Pilot / Bombs & Remote Turret", "Top Remote Turret", "Bottom Front Turret", "Bottom Rear Turret", "Rear Remote Turret", "Ground / Cargo Lead"] },
+        { name: "Crusader C1 Spirit", mfg: "Crusader Industries", role: "Medium Cargo / Multirole", carrier: false, slots: ["Pilot", "Co-Pilot / Tractor & Remote Turret"] },
+        { name: "Crusader C2 Hercules", mfg: "Crusader Industries", role: "Heavy Cargo / Vehicle Transport", carrier: true, slots: ["Pilot", "Co-Pilot / Remote Nose Turret", "Rear Remote Turret", "Cargo / Deck Master"] },
+        { name: "Crusader E1 Spirit", mfg: "Crusader Industries", role: "Luxury Touring", carrier: false, slots: ["Pilot", "Co-Pilot / Remote Turret"] },
+        { name: "Crusader Intrepid", mfg: "Crusader Industries", role: "Starter / Light Explorer", carrier: false, slots: ["Pilot"] },
+        { name: "Crusader M2 Hercules", mfg: "Crusader Industries", role: "Military Transport / Dropship", carrier: true, slots: ["Pilot", "Co-Pilot / Remote Nose Turret", "Chin Remote Turret", "Rear Remote Turret", "Troop / Vehicle Lead"] },
+        { name: "Crusader Mercury Star Runner", mfg: "Crusader Industries", role: "Data Runner / Smuggler", carrier: false, slots: ["Pilot", "Co-Pilot / Scanner", "Top Manned Turret", "Bottom Manned Turret"] },
+
+        { name: "Drake Buccaneer", mfg: "Drake Interplanetary", role: "Light Interceptor", carrier: false, slots: ["Pilot"] },
+        { name: "Drake Caterpillar", mfg: "Drake Interplanetary", role: "Heavy Cargo / Command Module", carrier: false, slots: ["Pilot", "Co-Pilot / Tractor & Sensors", "Top Manned Turret", "Bottom Manned Turret", "Cargo Master"] },
+        { name: "Drake Clipper", mfg: "Drake Interplanetary", role: "Generalist / Multirole", carrier: false, slots: ["Pilot", "Co-Pilot / Turret"] },
+        { name: "Drake Command Module", mfg: "Drake Interplanetary", role: "Command / Escort Module", carrier: false, slots: ["Pilot", "Co-Pilot / Sensor"] },
+        { name: "Drake Corsair", mfg: "Drake Interplanetary", role: "Exploration / Gunship", carrier: false, slots: ["Pilot", "Co-Pilot / Remote Tail Turret", "Port Manned Turret", "Starboard Manned Turret"] },
+        { name: "Drake Cutlass Black", mfg: "Drake Interplanetary", role: "Medium Multirole / Raid", carrier: false, slots: ["Pilot", "Co-Pilot / Tractor & Missiles", "Manned Turret Gunner"] },
+        { name: "Drake Cutlass Blue", mfg: "Drake Interplanetary", role: "Militia / Bounty / Interdiction", carrier: false, slots: ["Pilot", "Co-Pilot / Quantum Dampener", "Manned Turret Gunner"] },
+        { name: "Drake Cutlass Red", mfg: "Drake Interplanetary", role: "Search & Rescue / MedEvac", carrier: false, slots: ["Pilot", "Co-Pilot / Radar & Tractor", "Combat Medic"] },
+        { name: "Drake Cutlass Steel", mfg: "Drake Interplanetary", role: "Light Dropship", carrier: false, slots: ["Pilot", "Co-Pilot / Remote Tail Turret", "Manned Turret Gunner", "Door Gunner / Troop"] },
+        { name: "Drake Cutter", mfg: "Drake Interplanetary", role: "Light Utility / Starter", carrier: false, slots: ["Pilot"] },
+        { name: "Drake Dragonfly", mfg: "Drake Interplanetary", role: "Grav-Bike", carrier: false, slots: ["Rider", "Rear Gunner"] },
+        { name: "Drake Golem", mfg: "Drake Interplanetary", role: "Light Salvage / Mining", carrier: false, slots: ["Pilot / Operator"] },
+        { name: "Drake Golem OX", mfg: "Drake Interplanetary", role: "Light Freight / Cargo", carrier: false, slots: ["Pilot / Cargo"] },
+        { name: "Drake Herald", mfg: "Drake Interplanetary", role: "Data Runner / Interceptor", carrier: false, slots: ["Pilot"] },
+        { name: "Drake Ironclad", mfg: "Drake Interplanetary", role: "Heavy Freight / Command", carrier: true, slots: ["Pilot", "Co-Pilot / Tractor", "Remote Turret 1", "Remote Turret 2", "Cargo / Deck Master"] },
+        { name: "Drake Ironclad Assault", mfg: "Drake Interplanetary", role: "Heavy Dropship / Assault", carrier: true, slots: ["Pilot", "Co-Pilot / Tractor", "Turret Gunner 1", "Turret Gunner 2", "Turret Gunner 3", "Ground / Assault Lead"] },
+        { name: "Drake Kraken", mfg: "Drake Interplanetary", role: "Fleet / Light Carrier", carrier: true, slots: ["Captain / Bridge", "Pilot", "Co-Pilot / Sensors", "Flight Deck Lead", "Main Turret 1", "Main Turret 2", "Defense Turret 1", "Defense Turret 2", "Chief Engineer", "Medical Officer"] },
+        { name: "Drake Mule", mfg: "Drake Interplanetary", role: "Utility Cargo Loader", carrier: false, slots: ["Driver / Loader"] },
+        { name: "Drake Pitbull", mfg: "Drake Interplanetary", role: "Snub Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Drake Vulture", mfg: "Drake Interplanetary", role: "Light Salvage", carrier: false, slots: ["Pilot / Salvage"] },
+
+        { name: "Esperia Blade", mfg: "Esperia", role: "Alien Light Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Esperia Glaive", mfg: "Esperia", role: "Alien Medium Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Esperia Prowler", mfg: "Esperia", role: "Stealth Dropship / Boarding", carrier: false, slots: ["Pilot", "Co-Pilot / Remote Top Turret", "Troop 1", "Troop 2"] },
+        { name: "Esperia Talon", mfg: "Esperia", role: "Alien Light Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Esperia Talon Shrike", mfg: "Esperia", role: "Alien Missile Fighter", carrier: false, slots: ["Pilot"] },
+
+        { name: "Gatac Railen", mfg: "Gatac Manufacture", role: "Alien Medium Cargo", carrier: false, slots: ["Pilot", "Co-Pilot / Remote Turrets"] },
+        { name: "Gatac Syulen", mfg: "Gatac Manufacture", role: "Alien Light Fighter / Scout", carrier: false, slots: ["Pilot"] },
+        { name: "Gatac Tyilui", mfg: "Gatac Manufacture", role: "Alien Snub Carrier", carrier: true, slots: ["Pilot", "Co-Pilot / Turret", "Hangar / Deck Lead"] },
+
+        { name: "Grey's Shiv", mfg: "Grey's Market", role: "Combat / Utility", carrier: false, slots: ["Pilot", "Turret Gunner"] },
+
+        { name: "Greycat ATLS", mfg: "Greycat Industrial", role: "Exosuit / Cargo Loader", carrier: false, slots: ["Operator"] },
+        { name: "Greycat ATLS GEO", mfg: "Greycat Industrial", role: "Exosuit / Geo Scanner & Mining", carrier: false, slots: ["Operator"] },
+        { name: "Greycat ATLS IKTI", mfg: "Greycat Industrial", role: "Combat Exosuit", carrier: false, slots: ["Operator"] },
+        { name: "Greycat Basher", mfg: "Greycat Industrial", role: "Light Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Greycat MDC", mfg: "Greycat Industrial", role: "Anti-Air Ground Vehicle", carrier: false, slots: ["Driver / AA Gunner"] },
+        { name: "Greycat MTC", mfg: "Greycat Industrial", role: "Multi-Role Ground Vehicle", carrier: false, slots: ["Driver", "Remote Turret Gunner"] },
+        { name: "Greycat PTV", mfg: "Greycat Industrial", role: "Utility Buggy", carrier: false, slots: ["Driver"] },
+        { name: "Greycat ROC", mfg: "Greycat Industrial", role: "Gem Mining Rover", carrier: false, slots: ["Driver / Mining Arm"] },
+        { name: "Greycat ROC-DS", mfg: "Greycat Industrial", role: "2-Person Mining Rover", carrier: false, slots: ["Driver", "Mining Laser Operator"] },
+        { name: "Greycat STV", mfg: "Greycat Industrial", role: "Light Ground Buggy", carrier: false, slots: ["Driver", "Passenger"] },
+        { name: "Greycat UTV", mfg: "Greycat Industrial", role: "Utility Transport Buggy", carrier: false, slots: ["Driver", "Passenger"] },
+
+        { name: "Kruger Archimedes", mfg: "Kruger Intergalactic", role: "Snub Fighter / Racer", carrier: false, slots: ["Pilot"] },
+        { name: "Kruger L-21 Wolf", mfg: "Kruger Intergalactic", role: "Light Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Kruger L-22 Alpha Wolf", mfg: "Kruger Intergalactic", role: "Light Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Kruger Merlin", mfg: "Kruger Intergalactic", role: "Snub Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Kruger Stingray", mfg: "Kruger Intergalactic", role: "Medium Fighter", carrier: false, slots: ["Pilot"] },
+
+        { name: "Mirai Fury", mfg: "Mirai", role: "Snub Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Mirai Fury MX", mfg: "Mirai", role: "Missile Snub Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Mirai Guardian", mfg: "Mirai", role: "Heavy Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Mirai Guardian MX", mfg: "Mirai", role: "Heavy Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Mirai Pulse", mfg: "Mirai", role: "Hoverbike", carrier: false, slots: ["Rider"] },
+        { name: "Mirai Pulse LX", mfg: "Mirai", role: "Racing Hoverbike", carrier: false, slots: ["Rider"] },
+
+        { name: "MISC Fortune", mfg: "MISC", role: "Light Salvage", carrier: false, slots: ["Pilot / Salvage"] },
+        { name: "MISC Freelancer", mfg: "MISC", role: "Medium Cargo / Multirole", carrier: false, slots: ["Pilot", "Co-Pilot / Missiles & Sensors", "Rear Manned Turret"] },
+        { name: "MISC Freelancer MAX", mfg: "MISC", role: "Cargo Hauler", carrier: false, slots: ["Pilot", "Co-Pilot / Missiles & Sensors", "Rear Manned Turret"] },
+        { name: "MISC Hull A", mfg: "MISC", role: "Light Spindle Cargo", carrier: false, slots: ["Pilot"] },
+        { name: "MISC Hull B", mfg: "MISC", role: "Medium Spindle Cargo", carrier: false, slots: ["Pilot"] },
+        { name: "MISC Hull C", mfg: "MISC", role: "Heavy Spindle Cargo", carrier: false, slots: ["Pilot", "Co-Pilot / Tractor & Remote Turrets", "Engineer / Spindle Control"] },
+        { name: "MISC Prospector", mfg: "MISC", role: "Solo/Duo Mining", carrier: false, slots: ["Pilot / Mining Laser"] },
+        { name: "MISC Razor", mfg: "MISC", role: "Racing / Stealth Recon", carrier: false, slots: ["Pilot"] },
+        { name: "MISC Starfarer", mfg: "MISC", role: "Refuel / Tanker", carrier: false, slots: ["Pilot", "Co-Pilot / Remote Nose Turret", "Refuel Boom Operator", "Top Manned Turret", "Rear Left Turret", "Rear Right Turret"] },
+        { name: "MISC Starfarer Gemini", mfg: "MISC", role: "Refuel / Heavy Gunship", carrier: false, slots: ["Pilot", "Co-Pilot / Missiles & Nose Turret", "Refuel Boom Operator", "Top Manned Turret", "Rear Left Turret", "Rear Right Turret"] },
+        { name: "MISC Starlancer MAX", mfg: "MISC", role: "Heavy Cargo / Multirole", carrier: false, slots: ["Pilot", "Co-Pilot / Missiles & Remote Turret", "Rear Remote Turret", "Cargo / Tractor Lead"] },
+        { name: "MISC Starlancer TAC", mfg: "MISC", role: "Gunship / Dropship / Med", carrier: true, slots: ["Pilot", "Co-Pilot / Missiles & Remote Turret", "Port S5 Manned Turret", "Starboard S5 Manned Turret", "Rear Remote Missile Turret", "Combat Medic / Hangar"] },
+        { name: "MISC Starlite", mfg: "MISC", role: "Light Refueling / Support", carrier: false, slots: ["Pilot", "Refuel Operator"] },
+
+        { name: "Origin 100i", mfg: "Origin Jumpworks", role: "Touring / Starter", carrier: false, slots: ["Pilot"] },
+        { name: "Origin 300i", mfg: "Origin Jumpworks", role: "Luxury Touring", carrier: false, slots: ["Pilot"] },
+        { name: "Origin 315p", mfg: "Origin Jumpworks", role: "Pathfinder / Explorer", carrier: false, slots: ["Pilot"] },
+        { name: "Origin 325a", mfg: "Origin Jumpworks", role: "Fighter / Interdiction", carrier: false, slots: ["Pilot"] },
+        { name: "Origin 400i", mfg: "Origin Jumpworks", role: "Pathfinder / Touring", carrier: false, slots: ["Pilot", "Co-Pilot / Remote Turret 1", "Bridge Seat / Remote Turret 2"] },
+        { name: "Origin 600i Explorer", mfg: "Origin Jumpworks", role: "Expedition / Gunship", carrier: false, slots: ["Pilot", "Co-Pilot / Top Remote Turret", "Bridge Seat / Bottom Remote Turret", "Scanner / Holo Operator", "Engineer"] },
+        { name: "Origin 85X", mfg: "Origin Jumpworks", role: "Snub / Runabout", carrier: false, slots: ["Pilot", "Co-Pilot / Remote Turret"] },
+        { name: "Origin 890 Jump", mfg: "Origin Jumpworks", role: "Capital Yacht / Med / Hangar", carrier: true, slots: ["Captain / Battle Bridge", "Pilot", "Co-Pilot / Missiles", "Forward Manned Turret", "Rear Manned Turret", "Remote Turret 1", "Remote Turret 2", "Hangar / Medical Lead"] },
+        { name: "Origin M50", mfg: "Origin Jumpworks", role: "Interceptor / Racing", carrier: false, slots: ["Pilot"] },
+        { name: "Origin M80", mfg: "Origin Jumpworks", role: "Heavy Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "Origin X1", mfg: "Origin Jumpworks", role: "Hoverbike", carrier: false, slots: ["Rider"] },
+
+        { name: "RSI Apollo", mfg: "RSI", role: "Medical / Search & Rescue", carrier: false, slots: ["Pilot", "Co-Pilot / Remote Turret & Drones", "Combat Medic 1", "Combat Medic 2"] },
+        { name: "RSI Apollo Medivac", mfg: "RSI", role: "Armored Medical / Evac", carrier: false, slots: ["Pilot", "Co-Pilot / Remote Turret & Drones", "Combat Medic 1", "Combat Medic 2"] },
+        { name: "RSI Aurora CL", mfg: "RSI", role: "Light Freight / Starter", carrier: false, slots: ["Pilot"] },
+        { name: "RSI Aurora LN", mfg: "RSI", role: "Light Fighter / Starter", carrier: false, slots: ["Pilot"] },
+        { name: "RSI Aurora MR", mfg: "RSI", role: "Starter", carrier: false, slots: ["Pilot"] },
+        { name: "RSI Aurora Mk II", mfg: "RSI", role: "Starter / Light Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "RSI Constellation Andromeda", mfg: "RSI", role: "Gunship / Cargo Multirole", carrier: false, slots: ["Pilot", "Co-Pilot / Missiles", "Top Manned Turret", "Bottom Manned Turret", "P-52 Snub Pilot"] },
+        { name: "RSI Constellation Aquila", mfg: "RSI", role: "Exploration / Rover", carrier: false, slots: ["Pilot", "Co-Pilot / Missiles", "Top Scanner / Turret", "Bottom Manned Turret", "P-52 Snub / Rover"] },
+        { name: "RSI Constellation Phoenix", mfg: "RSI", role: "Luxury / Point Defense", carrier: false, slots: ["Pilot", "Co-Pilot / Missiles", "Top Manned Turret", "Bottom Manned Turret", "P-72 Snub Pilot"] },
+        { name: "RSI Constellation Taurus", mfg: "RSI", role: "Cargo / Tractor Multirole", carrier: false, slots: ["Pilot", "Co-Pilot / Missiles", "Top Manned Turret", "Bottom Tractor Turret"] },
+        { name: "RSI Galaxy", mfg: "RSI", role: "Modular Capital / Refinery / Med / Cargo", carrier: true, slots: ["Captain / Bridge", "Pilot", "Co-Pilot / Remote Turret 1", "Bridge Seat / Remote Turret 2", "Remote Turret 3", "Module / Bay Lead", "Engineer"] },
+        { name: "RSI Lynx", mfg: "RSI", role: "Luxury Ground Rover (Ursa-Serie)", carrier: false, slots: ["Driver", "Passenger / VIP"] },
+        { name: "RSI Mantis", mfg: "RSI", role: "Quantum Snare / Interdiction", carrier: false, slots: ["Pilot / Snare"] },
+        { name: "RSI Meteor", mfg: "RSI", role: "Medium / Heavy Fighter", carrier: false, slots: ["Pilot"] },
+        { name: "RSI Perseus", mfg: "RSI", role: "Heavy Sub-Capital Gunship", carrier: false, slots: ["Pilot / Torpedoes", "Co-Pilot / Top Remote Turret (Gunner 1)", "Bottom Remote Turret Gunner", "Dorsal S8 Manned Turret", "Ventral S8 Manned Turret", "Engineer"] },
+        { name: "RSI Polaris", mfg: "RSI", role: "Corvette / Torpedo / Hangar", carrier: true, slots: ["Captain / Bridge", "Pilot / Forward Missiles", "Co-Pilot / Hangar Cam & Missiles", "Bridge Seat / Missile Remote Turret", "Bridge Seat / Ventral Remote Turret", "Torpedo Station Officer", "Top-Port Manned Turret", "Top-Starboard Manned Turret", "Port Manned Turret", "Starboard Manned Turret", "Bottom Manned Turret", "Chief Engineer"] },
+        { name: "RSI Salvation", mfg: "RSI", role: "Starter / Light Salvage", carrier: false, slots: ["Pilot / Salvage"] },
+        { name: "RSI Scorpius", mfg: "RSI", role: "Heavy Fighter", carrier: false, slots: ["Pilot", "Remote Turret Gunner"] },
+        { name: "RSI Scorpius Antares", mfg: "RSI", role: "Heavy Fighter / EMP / Interdiction", carrier: false, slots: ["Pilot", "EMP / Quantum Jammer"] },
+        { name: "RSI Ursa", mfg: "RSI", role: "Pathfinder Ground Rover (Basis)", carrier: false, slots: ["Driver", "Remote Turret Gunner"] },
+        { name: "RSI Ursa Fortuna", mfg: "RSI", role: "Pathfinder Ground Rover (Fortuna)", carrier: false, slots: ["Driver", "Remote Turret Gunner"] },
+        { name: "RSI Ursa Medivac", mfg: "RSI", role: "Medical Ground Rover (MedBed)", carrier: false, slots: ["Driver", "Combat Medic / Remote Turret"] },
+        { name: "RSI Zeus Mk II CL", mfg: "RSI", role: "Medium Cargo", carrier: false, slots: ["Pilot", "Co-Pilot / Remote Turret", "Tractor / Cargo Station"] },
+        { name: "RSI Zeus Mk II ES", mfg: "RSI", role: "Exploration / Long-Range", carrier: false, slots: ["Pilot", "Co-Pilot / Remote Turret", "Scanner / Radar Station"] },
+
+        { name: "Tumbril Cyclone", mfg: "Tumbril Land Systems", role: "Light Ground Buggy", carrier: false, slots: ["Driver", "Passenger"] },
+        { name: "Tumbril Cyclone MT", mfg: "Tumbril Land Systems", role: "Missile / Anti-Air Buggy", carrier: false, slots: ["Driver", "Missile / Turret Gunner"] },
+        { name: "Tumbril Cyclone RC", mfg: "Tumbril Land Systems", role: "Racing Buggy", carrier: false, slots: ["Driver"] },
+        { name: "Tumbril Cyclone RN", mfg: "Tumbril Land Systems", role: "Recon Buggy", carrier: false, slots: ["Driver", "Scanner / Passenger"] },
+        { name: "Tumbril Cyclone TR", mfg: "Tumbril Land Systems", role: "Combat Buggy", carrier: false, slots: ["Driver", "Turret Gunner"] },
+        { name: "Tumbril Nova Tank", mfg: "Tumbril Land Systems", role: "Main Battle Tank", carrier: false, slots: ["Driver", "Main Cannon Gunner", "Remote Turret / Cmd"] },
+        { name: "Tumbril Ranger CV", mfg: "Tumbril Land Systems", role: "Cargo Motorcycle", carrier: false, slots: ["Rider"] },
+        { name: "Tumbril Ranger RC", mfg: "Tumbril Land Systems", role: "Racing Motorcycle", carrier: false, slots: ["Rider"] },
+        { name: "Tumbril Ranger TR", mfg: "Tumbril Land Systems", role: "Combat Motorcycle", carrier: false, slots: ["Rider"] },
+
+        { name: "Marine Fireteam (4er Trupp)", mfg: "Bodentrupp / FPS", role: "Infanterie / Bunker / Boarding", carrier: false, slots: ["Squad Lead", "Point / Breacher", "Support / LMG", "Combat Medic"] },
+        { name: "Assault Squad (6er Trupp)", mfg: "Bodentrupp / FPS", role: "Schwerer Bodentrupp", carrier: false, slots: ["Squad Lead", "Breacher 1", "Breacher 2", "Heavy Gunner", "Combat Medic", "Rear / Flank"] }
+      ].sort((a, b) => a.name.localeCompare(b.name, "de"));
+
+      function normalizeBC(val) {
+        return val === "C" ? "C" : "B";
+      }
+
+      function formatGermanDateTime(raw) {
+        const clean = String(raw || "").trim();
+        if (!clean) return "Offen";
+        return clean.replace(/\s*\/\s*\d{1,2}:\d{2}\s*UTC\b/gi, "").trim();
+      }
+
+      function formatItemWithBC(name, bc) {
+        const clean = (name || "").trim();
+        if (!clean) return "";
+        return `${clean} [${normalizeBC(bc)}]`;
+      }
+
+      function renderItemWithBC(name, bc) {
+        const clean = (name || "").trim();
+        if (!clean) return "—";
+        const code = normalizeBC(bc);
+        const cls = code === "C" ? "bc-tag-c" : "bc-tag-b";
+        return `<span>${escapeHtml(clean)}</span><span class="bc-tag ${cls}">${code}</span>`;
+      }
+
+      function createDefaultState() {
+        return {
+          rsiHandle: "",
+          discordWebhook: "",
+          selectedEventId: "ev-1",
+          events: [
+            {
+              id: "ev-1",
+              title: "Pyro & Nyx Strike / Salvage Op",
+              category: "combat-fleet",
+              dateTime: "Fr. 20:00 Uhr",
+              meetingPoint: "Seraphim Station",
+              desc: "Sammeln in Stanton, Sprung Richtung Pyro/Nyx, Absicherung und Bergung.",
+              missions: [
+                { id: "m-1", title: "Jump Point Recon & Escort", system: "Stanton" },
+                { id: "m-2", title: "Outpost Security & Salvage", system: "Pyro" },
+                { id: "m-3", title: "Glaciem Ring Belt Sweep", system: "Nyx" }
+              ],
+              requiredGear: [
+                {
+                  id: "rq-1",
+                  name: "Comp Board (Executive Hangar)",
+                  qty: "1x",
+                  assignee: "",
+                  note: "Für Executive Hangar"
+                },
+                {
+                  id: "rq-2",
+                  name: "Specimen Card (Valakar)",
+                  qty: "1x",
+                  assignee: "",
+                  note: "Für Valakar"
+                }
+              ],
+              ships: [
+                {
+                  id: "sh-1",
+                  shipName: "Aegis Idris-M",
+                  manufacturer: "Aegis Dynamics",
+                  role: "Capital Frigate / Carrier (Spinal Railgun)",
+                  wing: "Alpha Wing (Lead / Heavy)",
+                  callsign: "UEE Vanguard",
+                  slots: [
+                    { id: "sl-1", role: "Captain / Bridge", assignee: "" },
+                    { id: "sl-2", role: "Pilot / Spinal Railgun & Torps", assignee: "" },
+                    { id: "sl-3", role: "Co-Pilot / Bridge", assignee: "" },
+                    { id: "sl-4", role: "Bridge Seat 1 (Tactical / Sensors)", assignee: "" },
+                    { id: "sl-5", role: "Bridge Seat 2 (Comms / Power)", assignee: "" },
+                    { id: "sl-6", role: "Bridge Seat 3 (Remote / Defense)", assignee: "" },
+                    { id: "sl-7", role: "Bridge Seat 4 (Flight / Fleet)", assignee: "" },
+                    { id: "sl-8", role: "Manned Turret 1 (Fore Dorsal)", assignee: "" },
+                    { id: "sl-9", role: "Manned Turret 2 (Port Beam Dorsal)", assignee: "" },
+                    { id: "sl-10", role: "Manned Turret 3 (Starboard Beam Dorsal)", assignee: "" },
+                    { id: "sl-11", role: "Manned Turret 4 (Port Quarter Dorsal)", assignee: "" },
+                    { id: "sl-12", role: "Manned Turret 5 (Starboard Quarter Dorsal)", assignee: "" },
+                    { id: "sl-13", role: "Manned Turret 6 (Port Midship Ventral)", assignee: "" },
+                    { id: "sl-14", role: "Manned Turret 7 (Starboard Midship / Aft Ventral)", assignee: "" },
+                    { id: "sl-15", role: "Remote Turret 1 (Port Bow Dorsal)", assignee: "" },
+                    { id: "sl-16", role: "Remote Turret 2 (Starboard Bow Dorsal)", assignee: "" },
+                    { id: "sl-17", role: "Remote Turret 3 (Port Quarter Ventral)", assignee: "" },
+                    { id: "sl-18", role: "Remote Turret 4 (Starboard / Aft Ventral)", assignee: "" },
+                    { id: "sl-19", role: "Flight Deck / Hangar Lead", assignee: "" },
+                    { id: "sl-20", role: "Chief Engineer", assignee: "" },
+                    { id: "sl-21", role: "Medical Officer", assignee: "" }
+                  ],
+                  hangarUnits: [
+                    {
+                      id: "hu-1",
+                      shipName: "Anvil C8R Pisces Rescue",
+                      manufacturer: "Anvil Aerospace",
+                      role: "Medical Snub / Shuttle",
+                      bayLabel: "Hangar Bay 01",
+                      slots: [
+                        { id: "hsl-1", role: "Pilot", assignee: "" },
+                        { id: "hsl-2", role: "Combat Medic", assignee: "" }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              equipment: [
+                {
+                  id: "eq-1",
+                  title: "Standard Salvage & EVA Loadout",
+                  weapon1: "FS-9 LMG",
+                  weapon1Type: "B",
+                  weapon2: "Cambio SRT",
+                  weapon2Type: "B",
+                  armor: "Palatino Armor",
+                  armorType: "B",
+                  sidearm: "Lifesaver MedGun",
+                  sidearmType: "B",
+                  tool1: "Pyro RYT Multi-Tool + TruHold Tractor Beam",
+                  tool2: "Pyro RYT Multi-Tool + OxyTorch Cutter",
+                  miningGadget: "BoreMax",
+                  medical: "MedPen (Hemozal)",
+                  extraGear: "Cruz Lux / Fizz (Trinken & Snacks)",
+                  note: "Für Pyro-Hitze & Bergung",
+                  assignee: "",
+                  ready: false
+                }
+              ]
+            }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.events) || parsed.events.length === 0) {
+            return createDefaultState();
+          }
+          if (typeof parsed.discordWebhook !== "string") {
+            parsed.discordWebhook = "";
+          }
+          parsed.events.forEach((ev) => {
+            if (!Array.isArray(ev.equipment)) ev.equipment = [];
+            if (!Array.isArray(ev.missions)) ev.missions = [];
+            if (!Array.isArray(ev.requiredGear)) ev.requiredGear = [];
+            if (!Array.isArray(ev.ships)) ev.ships = [];
+            ev.requiredGear.forEach((rg) => {
+              if (rg.assignee === undefined) rg.assignee = "";
+            });
+            ev.equipment.forEach((g) => {
+              if (g.sidearm === undefined && g.sidearmMed !== undefined) {
+                g.sidearm = g.sidearmMed;
+              }
+              if (g.miningGadget === undefined && g.miningTool !== undefined) {
+                g.miningGadget = g.miningTool;
+              }
+              if (g.miningGadget === undefined) {
+                g.miningGadget = "";
+              }
+              if (g.medical === undefined) {
+                g.medical = "";
+              }
+              if (g.extraGear === undefined) {
+                g.extraGear = "";
+              }
+              g.weapon1Type = normalizeBC(g.weapon1Type);
+              g.weapon2Type = normalizeBC(g.weapon2Type);
+              g.armorType = normalizeBC(g.armorType);
+              g.sidearmType = normalizeBC(g.sidearmType);
+              delete g.qty;
+              delete g.miningTool;
+            });
+          });
+          return parsed;
+        } catch {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let toastTimer = null;
+
+      let editingEventId = null;
+      let missionDrafts = [];
+      let reqGearDrafts = [];
+      let selectedShipName = SHIPS_DB[0].name;
+      let draftSlots = [...SHIPS_DB[0].slots];
+
+      let activeHangarParentShipId = null;
+      let selectedHangarShipName = SHIPS_DB[0].name;
+      let hangarDraftSlots = [...SHIPS_DB[0].slots];
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function getCategoryObj(id) {
+        return CATEGORIES.find((c) => c.id === id) || CATEGORIES[0];
+      }
+
+      function getActiveEvent() {
+        return state.events.find((e) => e.id === state.selectedEventId) || state.events[0];
+      }
+
+      function getUniqueManufacturers() {
+        return [...new Set(SHIPS_DB.map((s) => s.mfg))].sort((a, b) => a.localeCompare(b, "de"));
+      }
+
+      function countTotalSlots(ev) {
+        let total = 0;
+        let filled = 0;
+        (ev.ships || []).forEach((sh) => {
+          (sh.slots || []).forEach((sl) => {
+            total++;
+            if (sl.assignee) filled++;
+          });
+          (sh.hangarUnits || []).forEach((hu) => {
+            (hu.slots || []).forEach((sl) => {
+              total++;
+              if (sl.assignee) filled++;
+            });
+          });
+        });
+        return { total, filled };
+      }
+
+      function renderEventList() {
+        const listEl = document.getElementById("eventList");
+        const active = getActiveEvent();
+        listEl.innerHTML = state.events
+          .map((ev) => {
+            const cat = getCategoryObj(ev.category);
+            const isActive = active && ev.id === active.id;
+            const counts = countTotalSlots(ev);
+            return `
+              <button class="event-item ${isActive ? "active" : ""}" type="button" data-select-event="${escapeHtml(ev.id)}">
+                <div class="event-item-top">
+                  <span class="event-item-name">${escapeHtml(ev.title)}</span>
+                  <span class="badge ${cat.css}">${escapeHtml(cat.label)}</span>
+                </div>
+                <div class="event-item-meta">
+                  <span>📍 ${escapeHtml(ev.meetingPoint || "Offen")}</span>
+                  <span>👥 ${counts.filled}/${counts.total}</span>
+                  <span>🔑 ${(ev.requiredGear || []).length}</span>
+                  <span>🎒 ${(ev.equipment || []).length}</span>
+                </div>
+              </button>
+            `;
+          })
+          .join("");
+      }
+
+      function renderEventBanner() {
+        const ev = getActiveEvent();
+        const banner = document.getElementById("eventBanner");
+        if (!ev) {
+          banner.innerHTML = "<p>Kein Event vorhanden.</p>";
+          return;
+        }
+        const cat = getCategoryObj(ev.category);
+        const counts = countTotalSlots(ev);
+        const missions = ev.missions || [];
+        const reqGear = ev.requiredGear || [];
+        const gear = ev.equipment || [];
+        const displayTime = formatGermanDateTime(ev.dateTime);
+
+        banner.innerHTML = `
+          <div class="event-banner-top">
+            <div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:4px;">
+                <span class="badge ${cat.css}">${escapeHtml(cat.label)}</span>
+                <span style="font-size:12px; color:var(--text-muted);">${escapeHtml(displayTime)}</span>
+              </div>
+              <h1 class="event-title">${escapeHtml(ev.title)}</h1>
+              ${ev.desc ? `<p class="event-desc">${escapeHtml(ev.desc)}</p>` : ""}
+            </div>
+            <div class="event-actions">
+              <button id="editEventBtn" class="btn btn-sm btn-primary" type="button">✏️ Event bearbeiten</button>
+              <button id="sendDiscordBtn" class="btn btn-sm btn-primary" type="button">🚀 An Discord senden</button>
+              <button id="copyDiscordBtn" class="btn btn-sm" type="button">📋 Discord-Text kopieren</button>
+              <button id="deleteEventBtn" class="btn btn-sm btn-danger" type="button">Event löschen</button>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-label">Treffpunkt</div>
+              <div class="stat-val" style="font-size:14px;">${escapeHtml(ev.meetingPoint || "Nicht festgelegt")}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Schiffe / Trupps</div>
+              <div class="stat-val">${(ev.ships || []).length}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Besetzte Plätze</div>
+              <div class="stat-val">${counts.filled} / ${counts.total}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Notw. Ausrüstung</div>
+              <div class="stat-val">${reqGear.length}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Loadouts / Ausrüstung</div>
+              <div class="stat-val">${gear.length}</div>
+            </div>
+          </div>
+
+          <div class="missions-box">
+            <div class="req-gear-box-title">🔑 Notwendige Ausrüstung &amp; Spieler-Zuweisungen</div>
+            ${
+              reqGear.length === 0
+                ? `<div style="font-size:12px; color:var(--text-muted);">Keine Pflicht-Ausrüstung oder Karten hinterlegt.</div>`
+                : `<div class="mission-chip-list">
+                    ${reqGear
+                      .map((rg) => {
+                        const assigned = Boolean(rg.assignee);
+                        return `
+                          <span class="req-gear-chip">
+                            <strong>${escapeHtml(rg.name)}</strong>
+                            ${rg.qty ? `<span class="badge req-gear-badge">${escapeHtml(rg.qty)}</span>` : ""}
+                            ${rg.note ? `<span style="color:var(--text-muted);">(${escapeHtml(rg.note)})</span>` : ""}
+                            <span class="badge ${assigned ? "req-assignee-badge" : "req-unassigned-badge"}">
+                              ${assigned ? `👤 ${escapeHtml(rg.assignee)}` : "Offen"}
+                            </span>
+                            <button
+                              class="btn btn-sm ${assigned ? "" : "btn-primary"}"
+                              type="button"
+                              data-toggle-req-assign="${escapeHtml(rg.id)}"
+                            >
+                              ${assigned ? "Freigeben" : "Übernehmen"}
+                            </button>
+                          </span>
+                        `;
+                      })
+                      .join("")}
+                  </div>`
+            }
+          </div>
+
+          <div class="missions-box">
+            <div class="missions-box-title">Geplante Missionen &amp; Sternensysteme</div>
+            ${
+              missions.length === 0
+                ? `<div style="font-size:12px; color:var(--text-muted);">Keine Missionen vorab eingetragen.</div>`
+                : `<div class="mission-chip-list">
+                    ${missions
+                      .map(
+                        (m) => `
+                          <span class="mission-chip">
+                            <strong>${escapeHtml(m.title)}</strong>
+                            <span class="badge sys-badge">${escapeHtml(m.system)}</span>
+                          </span>
+                        `
+                      )
+                      .join("")}
+                  </div>`
+            }
+          </div>
+        `;
+
+        document.getElementById("editEventBtn").addEventListener("click", () => openEditEventModal(ev));
+        document.getElementById("sendDiscordBtn").addEventListener("click", () => sendDiscordWebhook(ev));
+        document.getElementById("copyDiscordBtn").addEventListener("click", () => copyDiscordText(ev));
+        document.getElementById("deleteEventBtn").addEventListener("click", () => deleteEvent(ev.id));
+
+        banner.querySelectorAll("[data-toggle-req-assign]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const reqId = btn.getAttribute("data-toggle-req-assign");
+            toggleRequiredGearAssignment(ev, reqId);
+          });
+        });
+      }
+
+      function toggleRequiredGearAssignment(ev, reqId) {
+        const rg = (ev.requiredGear || []).find((item) => item.id === reqId);
+        if (!rg) return;
+
+        if (rg.assignee) {
+          rg.assignee = "";
+          saveState();
+          renderAll();
+          showToast(`Zuweisung für ${rg.name} aufgehoben.`);
+          return;
+        }
+
+        const handle = (document.getElementById("rsiHandleInput").value || "").trim();
+        if (!handle) {
+          showToast("Bitte zuerst oben rechts deinen RSI-Handle eintragen!");
+          document.getElementById("rsiHandleInput").focus();
+          return;
+        }
+        state.rsiHandle = handle;
+        rg.assignee = handle;
+        saveState();
+        renderAll();
+        showToast(`${rg.name} (${rg.qty || "1x"}) an ${handle} zugewiesen.`);
+      }
+
+      function renderSlotRow(shipId, slot, hangarUnitId) {
+        const taken = Boolean(slot.assignee);
+        const attr = hangarUnitId
+          ? `data-toggle-hangar-slot="${escapeHtml(shipId)}|${escapeHtml(hangarUnitId)}|${escapeHtml(slot.id)}"`
+          : `data-toggle-slot="${escapeHtml(shipId)}|${escapeHtml(slot.id)}"`;
+        const delAttr = hangarUnitId
+          ? `data-del-hangar-slot="${escapeHtml(shipId)}|${escapeHtml(hangarUnitId)}|${escapeHtml(slot.id)}"`
+          : `data-del-slot="${escapeHtml(shipId)}|${escapeHtml(slot.id)}"`;
+
+        return `
+          <div class="slot-row">
+            <span class="slot-role">${escapeHtml(slot.role)}</span>
+            <div class="slot-right">
+              <span class="slot-assignee ${taken ? "slot-taken" : "slot-open"}">
+                ${taken ? escapeHtml(slot.assignee) : "Frei"}
+              </span>
+              <button class="btn btn-sm ${taken ? "" : "btn-primary"}" type="button" ${attr}>
+                ${taken ? "Austragen" : "Eintragen"}
+              </button>
+              <button class="btn btn-sm" type="button" title="Rolle entfernen" ${delAttr}>✕</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderShipsGrid() {
+        const ev = getActiveEvent();
+        const grid = document.getElementById("shipsGrid");
+        if (!ev) {
+          grid.innerHTML = "";
+          return;
+        }
+
+        const ships = ev.ships || [];
+        if (ships.length === 0) {
+          grid.innerHTML = `
+            <div class="ship-card" style="grid-column: 1 / -1; text-align:center; padding:28px;">
+              <div style="font-weight:700; margin-bottom:6px;">Noch keine Schiffe oder Trupps für dieses Event eingetragen.</div>
+              <div style="font-size:13px; color:var(--text-muted);">Klicke auf „+ Schiff / Trupp hinzufügen“, um die Aufstellung zu starten.</div>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = ships
+          .map((sh) => {
+            const hangarUnits = sh.hangarUnits || [];
+            return `
+              <article class="ship-card">
+                <div class="ship-card-head">
+                  <div>
+                    <div class="ship-wing">${escapeHtml(sh.wing || "Crew")}</div>
+                    <div class="ship-name">${escapeHtml(sh.shipName)}</div>
+                    <div class="ship-sub">
+                      ${escapeHtml(sh.manufacturer || "")}${sh.callsign ? ` • Rufzeichen: <strong>${escapeHtml(sh.callsign)}</strong>` : ""}
+                    </div>
+                  </div>
+                  <button class="btn btn-sm btn-danger" type="button" data-delete-ship="${escapeHtml(sh.id)}">✕</button>
+                </div>
+
+                <div class="slots-list">
+                  ${(sh.slots || []).map((sl) => renderSlotRow(sh.id, sl, null)).join("")}
+                </div>
+
+                <div class="inline-add-role">
+                  <input
+                    type="text"
+                    placeholder="+ Benutzerdefinierte Rolle hinzufügen..."
+                    data-custom-role-input="${escapeHtml(sh.id)}"
+                  />
+                  <button class="btn btn-sm" type="button" data-add-custom-role="${escapeHtml(sh.id)}">+ Rolle</button>
+                </div>
+
+                <div class="hangar-section">
+                  <div class="hangar-header">
+                    <span>🛸 Hangar / Schiff im Schiff (${hangarUnits.length})</span>
+                    <button class="btn btn-sm" type="button" data-open-hangar="${escapeHtml(sh.id)}">+ Bord-Schiff</button>
+                  </div>
+
+                  ${hangarUnits
+                    .map(
+                      (hu) => `
+                        <div class="hangar-unit">
+                          <div class="hangar-unit-head">
+                            <div>
+                              <div class="hangar-unit-title">↳ ${escapeHtml(hu.shipName)}</div>
+                              <div class="hangar-unit-meta">
+                                ${escapeHtml(hu.manufacturer || "")}${hu.bayLabel ? ` • ${escapeHtml(hu.bayLabel)}` : ""}
+                              </div>
+                            </div>
+                            <button
+                              class="btn btn-sm btn-danger"
+                              type="button"
+                              data-del-hangar-unit="${escapeHtml(sh.id)}|${escapeHtml(hu.id)}"
+                            >✕</button>
+                          </div>
+
+                          <div class="slots-list">
+                            ${(hu.slots || []).map((hsl) => renderSlotRow(sh.id, hsl, hu.id)).join("")}
+                          </div>
+
+                          <div class="inline-add-role">
+                            <input
+                              type="text"
+                              placeholder="+ Rolle für Bord-Schiff..."
+                              data-hangar-role-input="${escapeHtml(sh.id)}|${escapeHtml(hu.id)}"
+                            />
+                            <button
+                              class="btn btn-sm"
+                              type="button"
+                              data-add-hangar-role="${escapeHtml(sh.id)}|${escapeHtml(hu.id)}"
+                            >+ Rolle</button>
+                          </div>
+                        </div>
+                      `
+                    )
+                    .join("")}
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      function renderEquipmentPanel() {
+        const ev = getActiveEvent();
+        const panel = document.getElementById("equipmentPanel");
+        if (!ev) {
+          panel.innerHTML = "";
+          return;
+        }
+
+        const gear = ev.equipment || [];
+        panel.innerHTML = `
+          <div class="equipment-head">
+            <div class="equipment-title-wrap">
+              <h2 class="equipment-title">🎒 Ausrüstung &amp; Loadout</h2>
+              <div class="equipment-sub">Waffe 1, Waffe 2, Rüstung, Pistole, Werkzeug 1, Werkzeug 2, Mining Gadgets, Medizin &amp; Zusatz/Verpflegung • C = Crafted  &amp;  B = Base</div>
+            </div>
+            <button id="openAddGearBtn" class="btn btn-primary" type="button">+ Ausrüstung / Loadout anlegen</button>
+          </div>
+
+          ${
+            gear.length === 0
+              ? `<div style="font-size:13px; color:var(--text-muted); padding:8px 0;">Noch kein Ausrüstungs-Loadout für dieses Event angelegt.</div>`
+              : `<div class="equipment-list">
+                  ${gear
+                    .map((g) => {
+                      const isReady = Boolean(g.ready);
+                      const displayTitle = g.title || "Loadout";
+                      const sidearmVal = g.sidearm || g.sidearmMed || "";
+                      const miningVal = g.miningGadget || g.miningTool || "";
+                      return `
+                        <div class="gear-card">
+                          <div class="gear-card-top">
+                            <div>
+                              <div class="gear-name">${escapeHtml(displayTitle)}</div>
+                              ${g.note ? `<div class="gear-meta">${escapeHtml(g.note)}</div>` : ""}
+                            </div>
+                            <button class="btn btn-sm btn-danger" type="button" data-del-gear="${escapeHtml(g.id)}">✕</button>
+                          </div>
+
+                          <div class="loadout-slot-grid">
+                            <div class="loadout-slot-cell">
+                              <span class="loadout-slot-label">Waffe 1</span>
+                              <span class="loadout-slot-val">${renderItemWithBC(g.weapon1, g.weapon1Type)}</span>
+                            </div>
+                            <div class="loadout-slot-cell">
+                              <span class="loadout-slot-label">Waffe 2</span>
+                              <span class="loadout-slot-val">${renderItemWithBC(g.weapon2, g.weapon2Type)}</span>
+                            </div>
+                            <div class="loadout-slot-cell">
+                              <span class="loadout-slot-label">Rüstung</span>
+                              <span class="loadout-slot-val">${renderItemWithBC(g.armor, g.armorType)}</span>
+                            </div>
+                            <div class="loadout-slot-cell">
+                              <span class="loadout-slot-label">Pistole</span>
+                              <span class="loadout-slot-val">${renderItemWithBC(sidearmVal, g.sidearmType)}</span>
+                            </div>
+                            <div class="loadout-slot-cell">
+                              <span class="loadout-slot-label">Werkzeug 1</span>
+                              <span class="loadout-slot-val">${escapeHtml(g.tool1 || "—")}</span>
+                            </div>
+                            <div class="loadout-slot-cell">
+                              <span class="loadout-slot-label">Werkzeug 2</span>
+                              <span class="loadout-slot-val">${escapeHtml(g.tool2 || "—")}</span>
+                            </div>
+                            <div class="loadout-slot-cell">
+                              <span class="loadout-slot-label">Mining Gadgets</span>
+                              <span class="loadout-slot-val">${escapeHtml(miningVal || "—")}</span>
+                            </div>
+                            <div class="loadout-slot-cell">
+                              <span class="loadout-slot-label">Medizin</span>
+                              <span class="loadout-slot-val">${escapeHtml(g.medical || "—")}</span>
+                            </div>
+                            <div class="loadout-slot-cell loadout-slot-cell-wide">
+                              <span class="loadout-slot-label">Zusatz / Verpflegung</span>
+                              <span class="loadout-slot-val">${escapeHtml(g.extraGear || "—")}</span>
+                            </div>
+                          </div>
+
+                          <div class="gear-card-foot">
+                            <span class="badge ${isReady ? "gear-status-ready" : "gear-status-needed"}">
+                              ${isReady ? `Bereit${g.assignee ? ` • ${escapeHtml(g.assignee)}` : ""}` : "Benötigt"}
+                            </span>
+                            <button class="btn btn-sm ${isReady ? "" : "btn-primary"}" type="button" data-toggle-gear="${escapeHtml(g.id)}">
+                              ${isReady ? "Auf Benötigt setzen" : "Übernehmen / Bereit"}
+                            </button>
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join("")}
+                </div>`
+          }
+        `;
+
+        document.getElementById("openAddGearBtn").addEventListener("click", () => {
+          document.getElementById("gearTitleInput").value = "";
+          document.getElementById("gearWeapon1Input").value = "";
+          document.getElementById("gearWeapon1Type").value = "B";
+          document.getElementById("gearWeapon2Input").value = "";
+          document.getElementById("gearWeapon2Type").value = "B";
+          document.getElementById("gearArmorInput").value = "";
+          document.getElementById("gearArmorType").value = "B";
+          document.getElementById("gearSidearmMedInput").value = "";
+          document.getElementById("gearSidearmType").value = "B";
+          document.getElementById("gearTool1Input").value = "";
+          document.getElementById("gearTool2Input").value = "";
+          document.getElementById("gearMiningGadgetInput").value = "";
+          document.getElementById("gearMedicalInput").value = "";
+          document.getElementById("gearExtraInput").value = "";
+          document.getElementById("gearNoteInput").value = "";
+          hideAllGearAutocomplete();
+          openModal("equipmentModal");
+        });
+      }
+
+      function hideAllGearAutocomplete() {
+        document.querySelectorAll('#equipmentModal .autocomplete-list').forEach((el) => {
+          el.style.display = "none";
+          el.innerHTML = "";
+        });
+      }
+
+      function renderGearAutocomplete(inputEl) {
+        const groupType = inputEl.getAttribute("data-gear-ac");
+        const listEl = inputEl.closest(".form-group").querySelector(".autocomplete-list");
+        if (!groupType || !listEl) return;
+
+        const pool = GEAR_SUGGESTIONS[groupType] || [];
+        const q = (inputEl.value || "").trim().toLowerCase();
+
+        const matches = !q
+          ? pool.slice(0, 10)
+          : pool.filter((item) => {
+              const inName = item.name.toLowerCase().includes(q);
+              const inCat = item.cat.toLowerCase().includes(q);
+              const inAlias = (item.aliases || []).some((al) => al.toLowerCase().includes(q));
+              return inName || inCat || inAlias;
+            });
+
+        if (matches.length === 0) {
+          listEl.style.display = "none";
+          return;
+        }
+
+        listEl.innerHTML = matches
+          .slice(0, 12)
+          .map(
+            (m) => `
+              <button class="autocomplete-item" type="button" data-pick-gear="${escapeHtml(m.name)}">
+                <span class="ac-name">${escapeHtml(m.name)}</span>
+                <span class="ac-meta">${escapeHtml(m.cat)}</span>
+              </button>
+            `
+          )
+          .join("");
+        listEl.style.display = "block";
+      }
+
+      function renderAll() {
+        document.getElementById("rsiHandleInput").value = state.rsiHandle || "";
+        document.getElementById("discordWebhookInput").value = state.discordWebhook || "";
+        renderEventList();
+        renderEventBanner();
+        renderShipsGrid();
+        renderEquipmentPanel();
+      }
+
+      function getOrderedWingsWithShips(ships) {
+        const list = ships || [];
+        const groups = [];
+        const seenWings = new Set();
+
+        WING_ORDER.forEach((wingName) => {
+          const matching = list.filter((s) => (s.wing || "Crew") === wingName);
+          if (matching.length > 0) {
+            groups.push({ wing: wingName, ships: matching });
+            seenWings.add(wingName);
+          }
+        });
+
+        list.forEach((s) => {
+          const wingName = s.wing || "Crew";
+          if (!seenWings.has(wingName)) {
+            const existing = groups.find((g) => g.wing === wingName);
+            if (existing) {
+              existing.ships.push(s);
+            } else {
+              groups.push({ wing: wingName, ships: [s] });
+            }
+          }
+        });
+
+        return groups;
+      }
+
+      function formatShipBlockForDiscord(sh) {
+        const slots = sh.slots || [];
+        const filled = slots.filter((s) => Boolean(s.assignee)).length;
+        const callsignStr = sh.callsign ? ` \`${sh.callsign}\`` : "";
+        const lines = [
+          `🚀 **${sh.shipName}**${callsignStr} \`[${filled}/${slots.length}]\``
+        ];
+
+        slots.forEach((sl) => {
+          lines.push(
+            sl.assignee
+              ? `├ **${sl.role}:** \`${sl.assignee}\``
+              : `├ ${sl.role}: *Frei*`
+          );
+        });
+
+        (sh.hangarUnits || []).forEach((hu) => {
+          const bayStr = hu.bayLabel ? ` *(${hu.bayLabel})*` : "";
+          lines.push(`└ ↳ 🛸 **${hu.shipName}**${bayStr}`);
+          (hu.slots || []).forEach((hsl, idx, arr) => {
+            const branch = idx === arr.length - 1 ? "└" : "├";
+            lines.push(
+              hsl.assignee
+                ? `  ${branch} ${hsl.role}: \`${hsl.assignee}\``
+                : `  ${branch} ${hsl.role}: *Frei*`
+            );
+          });
+        });
+
+        return lines.join("\n");
+      }
+
+      function formatEquipmentBlockForDiscord(g) {
+        const statusBadge = g.ready
+          ? `✅ Bereit${g.assignee ? ` (\`${g.assignee}\`)` : ""}`
+          : "🟠 Benötigt";
+        const sidearmVal = g.sidearm || g.sidearmMed || "";
+        const miningVal = g.miningGadget || g.miningTool || "";
+
+        const combatLines = [];
+        if (g.weapon1) combatLines.push(`├ **Waffe 1:** ${formatItemWithBC(g.weapon1, g.weapon1Type)}`);
+        if (g.weapon2) combatLines.push(`├ **Waffe 2:** ${formatItemWithBC(g.weapon2, g.weapon2Type)}`);
+        if (g.armor) combatLines.push(`├ **Rüstung:** ${formatItemWithBC(g.armor, g.armorType)}`);
+        if (sidearmVal) combatLines.push(`├ **Pistole:** ${formatItemWithBC(sidearmVal, g.sidearmType)}`);
+
+        const supportLines = [];
+        if (g.tool1) supportLines.push(`├ **Werkzeug 1:** ${g.tool1}`);
+        if (g.tool2) supportLines.push(`├ **Werkzeug 2:** ${g.tool2}`);
+        if (miningVal) supportLines.push(`├ **Mining:** ${miningVal}`);
+        if (g.medical) supportLines.push(`├ **Medizin:** ${g.medical}`);
+        if (g.extraGear) supportLines.push(`├ **Zusatz:** ${g.extraGear}`);
+        if (g.note) supportLines.push(`└ *Hinweis:* ${g.note}`);
+
+        const allSubLines = [...combatLines, ...supportLines];
+        if (allSubLines.length > 0) {
+          const lastIdx = allSubLines.length - 1;
+          allSubLines[lastIdx] = allSubLines[lastIdx].replace(/^├ /, "└ ");
+        }
+
+        return [
+          `🎒 **${g.title || "Loadout"}** — ${statusBadge}`,
+          ...allSubLines
+        ].join("\n");
+      }
+
+      function buildDiscordEmbeds(ev) {
+        const cat = getCategoryObj(ev.category);
+        const counts = countTotalSlots(ev);
+        const germanTime = formatGermanDateTime(ev.dateTime);
+
+        const firstEmbedFields = [
+          {
+            name: "🕒 Zeit (DE)",
+            value: `\`${germanTime}\``,
+            inline: true
+          },
+          {
+            name: "📍 Treffpunkt",
+            value: `**${ev.meetingPoint || "Offen"}**`,
+            inline: true
+          },
+          {
+            name: "👥 Crew-Plätze",
+            value: `\`${counts.filled}/${counts.total}\` belegt`,
+            inline: true
+          }
+        ];
+
+        if (ev.missions && ev.missions.length > 0) {
+          firstEmbedFields.push({
+            name: "───────────────────\n🎯 Geplante Missionen",
+            value: ev.missions.map((m) => `• **${m.title}** \`[${m.system}]\``).join("\n").slice(0, 1020),
+            inline: false
+          });
+        }
+
+        if (ev.requiredGear && ev.requiredGear.length > 0) {
+          firstEmbedFields.push({
+            name: "───────────────────\n🔑 Notwendige Ausrüstung",
+            value: ev.requiredGear
+              .map((rg) => {
+                const qty = rg.qty ? ` \`${rg.qty}\`` : "";
+                const who = rg.assignee ? ` → \`${rg.assignee}\`` : " → *Offen*";
+                const note = rg.note ? ` *(${rg.note})*` : "";
+                return `• **${rg.name}**${qty}${who}${note}`;
+              })
+              .join("\n")
+              .slice(0, 1020),
+            inline: false
+          });
+        }
+
+        const gearBlocks = (ev.equipment || []).map((g) => formatEquipmentBlockForDiscord(g));
+        const overflowGearBlocks = [];
+
+        if (gearBlocks.length > 0) {
+          let currentGear = "";
+          let gearPart = 1;
+          gearBlocks.forEach((blk) => {
+            const candidate = currentGear ? `${currentGear}\n\n${blk}` : blk;
+            const totalEst =
+              JSON.stringify(firstEmbedFields).length +
+              candidate.length +
+              (ev.title || "").length +
+              (ev.desc || "").length;
+            if (candidate.length <= 980 && totalEst < 5200) {
+              currentGear = candidate;
+            } else {
+              if (currentGear) {
+                firstEmbedFields.push({
+                  name:
+                    gearPart === 1
+                      ? "───────────────────\n🎒 Ausrüstung & Loadouts"
+                      : "───────────────────\n🎒 Ausrüstung & Loadouts (Forts.)",
+                  value: currentGear,
+                  inline: false
+                });
+                gearPart++;
+              }
+              currentGear = blk;
+            }
+          });
+          if (currentGear) {
+            const totalEst =
+              JSON.stringify(firstEmbedFields).length +
+              currentGear.length +
+              (ev.title || "").length +
+              (ev.desc || "").length;
+            if (currentGear.length <= 980 && totalEst < 5200) {
+              firstEmbedFields.push({
+                name:
+                  gearPart === 1
+                    ? "───────────────────\n🎒 Ausrüstung & Loadouts"
+                    : "───────────────────\n🎒 Ausrüstung & Loadouts (Forts.)",
+                value: currentGear,
+                inline: false
+              });
+            } else {
+              overflowGearBlocks.push(currentGear);
+            }
+          }
+        }
+
+        const embeds = [
+          {
+            title: `✦ ${ev.title || "Event"} — Details & Ausrüstung`,
+            description: ev.desc ? `${ev.desc}` : undefined,
+            color: cat.color,
+            fields: firstEmbedFields.slice(0, 25),
+            footer: {
+              text: `OrgaNicer • ${cat.label} • C = Crafted & B = Base`
+            }
+          }
+        ];
+
+        const wingGroups = getOrderedWingsWithShips(ev.ships || []);
+        const fleetFields = [];
+
+        overflowGearBlocks.forEach((extraGear) => {
+          fleetFields.push({
+            name: "───────────────────\n🎒 Ausrüstung & Loadouts (Forts.)",
+            value: extraGear.slice(0, 1020),
+            inline: false
+          });
+        });
+
+        wingGroups.forEach((grp) => {
+          const wingHeader = `🛡️ ${grp.wing}`;
+          let currentText = "";
+          let partIdx = 1;
+
+          grp.ships.forEach((sh) => {
+            const shipBlk = formatShipBlockForDiscord(sh);
+            const candidate = currentText ? `${currentText}\n\n${shipBlk}` : shipBlk;
+            if (candidate.length > 980 && currentText) {
+              fleetFields.push({
+                name: partIdx === 1 ? wingHeader : `${wingHeader} (Forts.)`,
+                value: currentText,
+                inline: false
+              });
+              partIdx++;
+              currentText = shipBlk;
+            } else {
+              currentText = candidate;
+            }
+          });
+
+          if (currentText) {
+            fleetFields.push({
+              name: partIdx === 1 ? wingHeader : `${wingHeader} (Forts.)`,
+              value: currentText.slice(0, 1020),
+              inline: false
+            });
+          }
+        });
+
+        if (fleetFields.length > 0) {
+          let currentFleetFields = [];
+          let currentFleetChars = 0;
+          let fleetEmbedIdx = 1;
+
+          fleetFields.forEach((fld) => {
+            const fldCost = fld.name.length + fld.value.length + 40;
+            if (
+              currentFleetFields.length > 0 &&
+              (currentFleetFields.length >= 25 || currentFleetChars + fldCost > 5000)
+            ) {
+              embeds.push({
+                title:
+                  fleetEmbedIdx === 1
+                    ? `🚀 ${ev.title || "Event"} — Flotte & Aufstellung`
+                    : `🚀 ${ev.title || "Event"} — Flotte & Aufstellung (Teil ${fleetEmbedIdx})`,
+                color: cat.color,
+                fields: currentFleetFields
+              });
+              fleetEmbedIdx++;
+              currentFleetFields = [];
+              currentFleetChars = 0;
+            }
+            currentFleetFields.push(fld);
+            currentFleetChars += fldCost;
+          });
+
+          if (currentFleetFields.length > 0) {
+            embeds.push({
+              title:
+                fleetEmbedIdx === 1
+                  ? `🚀 ${ev.title || "Event"} — Flotte & Aufstellung`
+                  : `🚀 ${ev.title || "Event"} — Flotte & Aufstellung (Teil ${fleetEmbedIdx})`,
+              color: cat.color,
+              fields: currentFleetFields
+            });
+          }
+        }
+
+        return embeds;
+      }
+
+      function buildDiscordText(ev) {
+        const embeds = buildDiscordEmbeds(ev);
+        const parts = [];
+        embeds.forEach((emb) => {
+          parts.push(`**${emb.title}**`);
+          if (emb.description) parts.push(emb.description);
+          (emb.fields || []).forEach((f) => {
+            parts.push(`\n**${f.name}**\n${f.value}`);
+          });
+          if (emb.footer && emb.footer.text) {
+            parts.push(`\n_${emb.footer.text}_`);
+          }
+        });
+        return parts.join("\n");
+      }
+
+      async function sendDiscordWebhook(ev) {
+        const webhookUrl = (document.getElementById("discordWebhookInput").value || state.discordWebhook || "").trim();
+        state.discordWebhook = webhookUrl;
+        saveState();
+
+        if (!webhookUrl) {
+          showToast("Bitte zuerst oben rechts deine Discord-Webhook-URL eintragen!");
+          document.getElementById("discordWebhookInput").focus();
+          return;
+        }
+
+        const embeds = buildDiscordEmbeds(ev);
+        const btn = document.getElementById("sendDiscordBtn");
+        if (btn) btn.disabled = true;
+
+        try {
+          for (let i = 0; i < embeds.length; i += 5) {
+            const batch = embeds.slice(i, i + 5);
+            const resp = await fetch(webhookUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                embeds: batch,
+                allowed_mentions: { parse: [] }
+              })
+            });
+            if (!resp.ok) {
+              throw new Error(`HTTP ${resp.status}`);
+            }
+          }
+          showToast("Event-Embeds erfolgreich an Discord gesendet!");
+        } catch (err) {
+          showToast(`Discord-Versand fehlgeschlagen (${err.message || "Netzwerk/URL prüfen"})`);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      function copyDiscordText(ev) {
+        const text = buildDiscordText(ev);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(text)
+            .then(() => showToast("Discord-Text in die Zwischenablage kopiert!"))
+            .catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Discord-Text kopiert!");
+      }
+
+      function toggleSlot(shipId, slotId) {
+        const handle = (document.getElementById("rsiHandleInput").value || "").trim();
+        if (!handle) {
+          showToast("Bitte zuerst oben rechts deinen RSI-Handle eintragen!");
+          document.getElementById("rsiHandleInput").focus();
+          return;
+        }
+        state.rsiHandle = handle;
+
+        const ev = getActiveEvent();
+        const ship = (ev.ships || []).find((s) => s.id === shipId);
+        if (!ship) return;
+        const slot = (ship.slots || []).find((sl) => sl.id === slotId);
+        if (!slot) return;
+
+        if (slot.assignee) {
+          slot.assignee = "";
+          showToast("Platz freigegeben.");
+        } else {
+          slot.assignee = handle;
+          showToast(`Eingetragen als ${handle}`);
+        }
+        saveState();
+        renderAll();
+      }
+
+      function toggleHangarSlot(shipId, hangarUnitId, slotId) {
+        const handle = (document.getElementById("rsiHandleInput").value || "").trim();
+        if (!handle) {
+          showToast("Bitte zuerst oben rechts deinen RSI-Handle eintragen!");
+          document.getElementById("rsiHandleInput").focus();
+          return;
+        }
+        state.rsiHandle = handle;
+
+        const ev = getActiveEvent();
+        const ship = (ev.ships || []).find((s) => s.id === shipId);
+        const hu = ship && (ship.hangarUnits || []).find((u) => u.id === hangarUnitId);
+        const slot = hu && (hu.slots || []).find((sl) => sl.id === slotId);
+        if (!slot) return;
+
+        if (slot.assignee) {
+          slot.assignee = "";
+          showToast("Bord-Platz freigegeben.");
+        } else {
+          slot.assignee = handle;
+          showToast(`Auf Bord-Schiff eingetragen als ${handle}`);
+        }
+        saveState();
+        renderAll();
+      }
+
+      function deleteEvent(eventId) {
+        if (state.events.length <= 1) {
+          showToast("Mindestens ein Event muss erhalten bleiben.");
+          return;
+        }
+        state.events = state.events.filter((e) => e.id !== eventId);
+        state.selectedEventId = state.events[0].id;
+        saveState();
+        renderAll();
+        showToast("Event gelöscht.");
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add("open");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      function setEventModalTab(tabId) {
+        const isDetails = tabId === "details";
+        document.querySelectorAll("[data-event-tab]").forEach((btn) => {
+          const active = btn.getAttribute("data-event-tab") === tabId;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        document.getElementById("eventTabDetails").style.display = isDetails ? "flex" : "none";
+        document.getElementById("eventTabRequiredGear").style.display = isDetails ? "none" : "flex";
+        document.getElementById("reqGearAutocomplete").style.display = "none";
+      }
+
+      function prepareEventModalForNew() {
+        editingEventId = null;
+        document.getElementById("eventModalTitle").textContent = "Neues Event anlegen";
+        document.getElementById("saveEventBtn").textContent = "Event speichern";
+        document.getElementById("evTitle").value = "";
+        document.getElementById("evCategory").value = CATEGORIES[0].id;
+        document.getElementById("evDateTime").value = "";
+        document.getElementById("evMeetingPoint").value = "";
+        document.getElementById("evDesc").value = "";
+        document.getElementById("newMissionTitle").value = "";
+        document.getElementById("newMissionSystem").value = "Stanton";
+        document.getElementById("newReqGearName").value = "";
+        document.getElementById("newReqGearQty").value = "";
+        document.getElementById("newReqGearAssignee").value = "";
+        document.getElementById("newReqGearNote").value = "";
+        document.getElementById("meetingAutocomplete").style.display = "none";
+        document.getElementById("reqGearAutocomplete").style.display = "none";
+        missionDrafts = [];
+        reqGearDrafts = [];
+        renderMissionDrafts();
+        renderReqGearDrafts();
+        setEventModalTab("details");
+        openModal("eventModal");
+      }
+
+      function openEditEventModal(ev) {
+        if (!ev) return;
+        editingEventId = ev.id;
+        document.getElementById("eventModalTitle").textContent = "Event bearbeiten";
+        document.getElementById("saveEventBtn").textContent = "Änderungen speichern";
+        document.getElementById("evTitle").value = ev.title || "";
+        document.getElementById("evCategory").value = getCategoryObj(ev.category).id;
+        document.getElementById("evDateTime").value = formatGermanDateTime(ev.dateTime || "");
+        document.getElementById("evMeetingPoint").value = ev.meetingPoint || "";
+        document.getElementById("evDesc").value = ev.desc || "";
+        document.getElementById("newMissionTitle").value = "";
+        document.getElementById("newMissionSystem").value = "Stanton";
+        document.getElementById("newReqGearName").value = "";
+        document.getElementById("newReqGearQty").value = "";
+        document.getElementById("newReqGearAssignee").value = "";
+        document.getElementById("newReqGearNote").value = "";
+        document.getElementById("meetingAutocomplete").style.display = "none";
+        document.getElementById("reqGearAutocomplete").style.display = "none";
+        missionDrafts = (ev.missions || []).map((m) => ({
+          id: m.id,
+          title: m.title,
+          system: m.system
+        }));
+        reqGearDrafts = (ev.requiredGear || []).map((rg) => ({
+          id: rg.id,
+          name: rg.name,
+          qty: rg.qty || "",
+          assignee: rg.assignee || "",
+          note: rg.note || ""
+        }));
+        renderMissionDrafts();
+        renderReqGearDrafts();
+        setEventModalTab("details");
+        openModal("eventModal");
+      }
+
+      function initEventCategories() {
+        const sel = document.getElementById("evCategory");
+        sel.innerHTML = CATEGORIES.map((c) => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join("");
+      }
+
+      function renderMeetingAutocomplete(query) {
+        const box = document.getElementById("meetingAutocomplete");
+        const q = (query || "").trim().toLowerCase();
+        if (!q) {
+          box.style.display = "none";
+          return;
+        }
+        const matches = LOCATIONS.filter(
+          (loc) =>
+            loc.name.toLowerCase().includes(q) ||
+            loc.system.toLowerCase().includes(q) ||
+            loc.info.toLowerCase().includes(q)
+        ).slice(0, 12);
+
+        if (matches.length === 0) {
+          box.style.display = "none";
+          return;
+        }
+
+        box.innerHTML = matches
+          .map(
+            (loc) => `
+              <button class="autocomplete-item" type="button" data-pick-location="${escapeHtml(loc.name)}">
+                <span class="ac-name">${escapeHtml(loc.name)}</span>
+                <span class="ac-meta">${escapeHtml(loc.system)} • ${escapeHtml(loc.info)}</span>
+              </button>
+            `
+          )
+          .join("");
+        box.style.display = "block";
+      }
+
+      function renderReqGearAutocomplete(query) {
+        const box = document.getElementById("reqGearAutocomplete");
+        const q = (query || "").trim().toLowerCase();
+        const matches = !q
+          ? REQUIRED_GEAR_SUGGESTIONS
+          : REQUIRED_GEAR_SUGGESTIONS.filter((item) => {
+              const inName = item.name.toLowerCase().includes(q);
+              const inCat = item.cat.toLowerCase().includes(q);
+              const inAlias = (item.aliases || []).some((al) => al.toLowerCase().includes(q));
+              return inName || inCat || inAlias;
+            });
+
+        if (matches.length === 0) {
+          box.style.display = "none";
+          return;
+        }
+
+        box.innerHTML = matches
+          .map(
+            (item, idx) => `
+              <button class="autocomplete-item" type="button" data-pick-req-idx="${idx}">
+                <span class="ac-name">${escapeHtml(item.name)}</span>
+                <span class="ac-meta">${escapeHtml(item.cat)} • Vorschlag: ${escapeHtml(item.defaultQty)}</span>
+              </button>
+            `
+          )
+          .join("");
+        box.style.display = "block";
+      }
+
+      function renderMissionDrafts() {
+        const list = document.getElementById("missionDraftList");
+        if (missionDrafts.length === 0) {
+          list.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">Noch keine Missionen hinzugefügt.</div>`;
+          return;
+        }
+        list.innerHTML = missionDrafts
+          .map(
+            (m, idx) => `
+              <div class="slot-editor-row">
+                <span><strong>${escapeHtml(m.title)}</strong> <span class="badge sys-badge">${escapeHtml(m.system)}</span></span>
+                <button class="btn btn-sm" type="button" data-rm-mission="${idx}">✕</button>
+              </div>
+            `
+          )
+          .join("");
+      }
+
+      function renderReqGearDrafts() {
+        const list = document.getElementById("reqGearDraftList");
+        const countEl = document.getElementById("reqGearTabCount");
+        if (countEl) {
+          countEl.textContent = String(reqGearDrafts.length);
+        }
+        if (reqGearDrafts.length === 0) {
+          list.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">Noch keine notwendige Ausrüstung oder Karte hinzugefügt.</div>`;
+          return;
+        }
+        list.innerHTML = reqGearDrafts
+          .map(
+            (rg, idx) => `
+              <div class="slot-editor-row">
+                <div style="display:flex; flex-direction:column; gap:2px; min-width:0; flex:1;">
+                  <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                    <strong>${escapeHtml(rg.name)}</strong>
+                    ${rg.qty ? `<span class="badge req-gear-badge">${escapeHtml(rg.qty)}</span>` : ""}
+                    ${rg.note ? `<span style="color:var(--text-muted); font-size:12px;">• ${escapeHtml(rg.note)}</span>` : ""}
+                  </div>
+                </div>
+                <div class="inline-assign-row">
+                  <input
+                    class="inline-assign-input"
+                    type="text"
+                    value="${escapeHtml(rg.assignee || "")}"
+                    placeholder="Spieler / RSI-Handle..."
+                    data-req-assignee-input="${idx}"
+                  />
+                  <button class="btn btn-sm" type="button" data-req-assign-self="${idx}">Ich</button>
+                  <button class="btn btn-sm" type="button" data-rm-req-gear="${idx}">✕</button>
+                </div>
+              </div>
+            `
+          )
+          .join("");
+      }
+
+      function addReqGearDraft(name, qty, note, assignee) {
+        const cleanName = (name || "").trim();
+        if (!cleanName) {
+          showToast("Bitte zuerst ein Item oder eine Karte angeben.");
+          return;
+        }
+        reqGearDrafts.push({
+          id: "rq-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          name: cleanName,
+          qty: (qty || "").trim(),
+          assignee: (assignee || "").trim(),
+          note: (note || "").trim()
+        });
+        renderReqGearDrafts();
+      }
+
+      function populateManufacturerSelect(selectId) {
+        const sel = document.getElementById(selectId);
+        const mfgs = getUniqueManufacturers();
+        sel.innerHTML =
+          `<option value="">Alle Hersteller (${SHIPS_DB.length})</option>` +
+          mfgs.map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
+      }
+
+      function renderShipPicker() {
+        const mfg = document.getElementById("shipManufacturerSelect").value;
+        const q = (document.getElementById("shipSearchInput").value || "").trim().toLowerCase();
+        const filtered = SHIPS_DB.filter((s) => {
+          const mfgOk = !mfg || s.mfg === mfg;
+          const qOk =
+            !q ||
+            s.name.toLowerCase().includes(q) ||
+            s.mfg.toLowerCase().includes(q) ||
+            s.role.toLowerCase().includes(q);
+          return mfgOk && qOk;
+        });
+
+        document.getElementById("shipMatchCount").textContent = `${filtered.length} Treffer`;
+        const listEl = document.getElementById("shipPickerList");
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div style="padding:12px; font-size:13px; color:var(--text-muted);">Kein passendes Schiff gefunden.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered
+          .map((s) => {
+            const isSel = s.name === selectedShipName;
+            return `
+              <button class="ship-pick-item ${isSel ? "selected" : ""}" type="button" data-pick-ship="${escapeHtml(s.name)}">
+                <div>
+                  <div style="font-weight:700; font-size:13px;">${escapeHtml(s.name)}</div>
+                  <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(s.mfg)} • ${escapeHtml(s.role)}</div>
+                </div>
+                <span class="badge cat-cargo-hauling">${s.slots.length} Crew</span>
+              </button>
+            `;
+          })
+          .join("");
+      }
+
+      function renderDraftSlots() {
+        const el = document.getElementById("draftSlotsList");
+        el.innerHTML = draftSlots
+          .map(
+            (role, i) => `
+              <div class="slot-editor-row">
+                <span>${escapeHtml(role)}</span>
+                <button class="btn btn-sm" type="button" data-rm-draft-slot="${i}">✕</button>
+              </div>
+            `
+          )
+          .join("");
+      }
+
+      function renderHangarPicker() {
+        const mfg = document.getElementById("hangarManufacturerSelect").value;
+        const q = (document.getElementById("hangarSearchInput").value || "").trim().toLowerCase();
+        const filtered = SHIPS_DB.filter((s) => {
+          const mfgOk = !mfg || s.mfg === mfg;
+          const qOk =
+            !q ||
+            s.name.toLowerCase().includes(q) ||
+            s.mfg.toLowerCase().includes(q) ||
+            s.role.toLowerCase().includes(q);
+          return mfgOk && qOk;
+        });
+
+        const listEl = document.getElementById("hangarPickerList");
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div style="padding:12px; font-size:13px; color:var(--text-muted);">Keine passende Bord-Einheit gefunden.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered
+          .map((s) => {
+            const isSel = s.name === selectedHangarShipName;
+            return `
+              <button class="ship-pick-item ${isSel ? "selected" : ""}" type="button" data-pick-hangar-ship="${escapeHtml(s.name)}">
+                <div>
+                  <div style="font-weight:700; font-size:13px;">${escapeHtml(s.name)}</div>
+                  <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(s.mfg)} • ${escapeHtml(s.role)}</div>
+                </div>
+                <span class="badge cat-mining">${s.slots.length} Slots</span>
+              </button>
+            `;
+          })
+          .join("");
+      }
+
+      function renderHangarSlots() {
+        const el = document.getElementById("hangarSlotsList");
+        el.innerHTML = hangarDraftSlots
+          .map(
+            (role, i) => `
+              <div class="slot-editor-row">
+                <span>${escapeHtml(role)}</span>
+                <button class="btn btn-sm" type="button" data-rm-hangar-slot="${i}">✕</button>
+              </div>
+            `
+          )
+          .join("");
+      }
+
+      function bindEvents() {
+        document.getElementById("rsiHandleInput").addEventListener("input", (e) => {
+          state.rsiHandle = e.target.value;
+          saveState();
+        });
+
+        document.getElementById("discordWebhookInput").addEventListener("input", (e) => {
+          state.discordWebhook = e.target.value;
+          saveState();
+        });
+
+        document.getElementById("toggleWebhookVisBtn").addEventListener("click", () => {
+          const inp = document.getElementById("discordWebhookInput");
+          inp.type = inp.type === "password" ? "text" : "password";
+        });
+
+        document.getElementById("eventList").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-select-event]");
+          if (!btn) return;
+          state.selectedEventId = btn.getAttribute("data-select-event");
+          saveState();
+          renderAll();
+        });
+
+        document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+          btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close-modal")));
+        });
+
+        document.querySelectorAll("[data-event-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => setEventModalTab(btn.getAttribute("data-event-tab")));
+        });
+
+        document.getElementById("openNewEventBtn").addEventListener("click", () => {
+          prepareEventModalForNew();
+        });
+
+        document.getElementById("evMeetingPoint").addEventListener("input", (e) => {
+          renderMeetingAutocomplete(e.target.value);
+        });
+
+        document.getElementById("meetingAutocomplete").addEventListener("click", (e) => {
+          const item = e.target.closest("[data-pick-location]");
+          if (!item) return;
+          document.getElementById("evMeetingPoint").value = item.getAttribute("data-pick-location");
+          document.getElementById("meetingAutocomplete").style.display = "none";
+        });
+
+        document.getElementById("useMyHandleReqBtn").addEventListener("click", () => {
+          const handle = (document.getElementById("rsiHandleInput").value || state.rsiHandle || "").trim();
+          if (!handle) {
+            showToast("Bitte zuerst oben rechts deinen RSI-Handle eintragen!");
+            return;
+          }
+          document.getElementById("newReqGearAssignee").value = handle;
+        });
+
+        document.getElementById("newReqGearName").addEventListener("focus", (e) => {
+          renderReqGearAutocomplete(e.target.value);
+        });
+
+        document.getElementById("newReqGearName").addEventListener("input", (e) => {
+          renderReqGearAutocomplete(e.target.value);
+        });
+
+        document.getElementById("reqGearAutocomplete").addEventListener("click", (e) => {
+          const itemBtn = e.target.closest("[data-pick-req-idx]");
+          if (!itemBtn) return;
+          const idx = Number(itemBtn.getAttribute("data-pick-req-idx"));
+          const preset = REQUIRED_GEAR_SUGGESTIONS[idx];
+          if (preset) {
+            document.getElementById("newReqGearName").value = preset.name;
+            if (!document.getElementById("newReqGearQty").value.trim()) {
+              document.getElementById("newReqGearQty").value = preset.defaultQty;
+            }
+            if (!document.getElementById("newReqGearNote").value.trim()) {
+              document.getElementById("newReqGearNote").value = preset.defaultNote;
+            }
+          }
+          document.getElementById("reqGearAutocomplete").style.display = "none";
+        });
+
+        document.querySelectorAll("[data-quick-req]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const raw = btn.getAttribute("data-quick-req") || "";
+            const [name, qty, note] = raw.split("|");
+            const currentAssignee = (document.getElementById("newReqGearAssignee").value || "").trim();
+            addReqGearDraft(name, qty, note, currentAssignee);
+          });
+        });
+
+        document.getElementById("addReqGearDraftBtn").addEventListener("click", () => {
+          const nameInput = document.getElementById("newReqGearName");
+          const qtyInput = document.getElementById("newReqGearQty");
+          const assigneeInput = document.getElementById("newReqGearAssignee");
+          const noteInput = document.getElementById("newReqGearNote");
+          addReqGearDraft(nameInput.value, qtyInput.value, noteInput.value, assigneeInput.value);
+          nameInput.value = "";
+          qtyInput.value = "";
+          assigneeInput.value = "";
+          noteInput.value = "";
+          document.getElementById("reqGearAutocomplete").style.display = "none";
+        });
+
+        document.getElementById("reqGearDraftList").addEventListener("input", (e) => {
+          const inp = e.target.closest("[data-req-assignee-input]");
+          if (!inp) return;
+          const idx = Number(inp.getAttribute("data-req-assignee-input"));
+          if (reqGearDrafts[idx]) {
+            reqGearDrafts[idx].assignee = inp.value;
+          }
+        });
+
+        document.getElementById("reqGearDraftList").addEventListener("click", (e) => {
+          const selfBtn = e.target.closest("[data-req-assign-self]");
+          if (selfBtn) {
+            const idx = Number(selfBtn.getAttribute("data-req-assign-self"));
+            const handle = (document.getElementById("rsiHandleInput").value || state.rsiHandle || "").trim();
+            if (!handle) {
+              showToast("Bitte zuerst oben rechts deinen RSI-Handle eintragen!");
+              return;
+            }
+            if (reqGearDrafts[idx]) {
+              reqGearDrafts[idx].assignee = handle;
+              renderReqGearDrafts();
+            }
+            return;
+          }
+
+          const rmBtn = e.target.closest("[data-rm-req-gear]");
+          if (rmBtn) {
+            const idx = Number(rmBtn.getAttribute("data-rm-req-gear"));
+            reqGearDrafts.splice(idx, 1);
+            renderReqGearDrafts();
+          }
+        });
+
+        document.getElementById("addMissionDraftBtn").addEventListener("click", () => {
+          const titleInput = document.getElementById("newMissionTitle");
+          const sysSelect = document.getElementById("newMissionSystem");
+          const title = (titleInput.value || "").trim();
+          if (!title) {
+            showToast("Bitte zuerst einen Missionsnamen eingeben.");
+            return;
+          }
+          missionDrafts.push({
+            id: "m-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+            title,
+            system: sysSelect.value
+          });
+          titleInput.value = "";
+          renderMissionDrafts();
+        });
+
+        document.getElementById("missionDraftList").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-rm-mission]");
+          if (!btn) return;
+          const idx = Number(btn.getAttribute("data-rm-mission"));
+          missionDrafts.splice(idx, 1);
+          renderMissionDrafts();
+        });
+
+        document.getElementById("saveEventBtn").addEventListener("click", () => {
+          const title = (document.getElementById("evTitle").value || "").trim();
+          if (!title) {
+            setEventModalTab("details");
+            showToast("Bitte einen Event-Titel angeben.");
+            return;
+          }
+
+          const mappedMissions = missionDrafts.map((m, i) => ({
+            id: m.id || "m-" + Date.now() + "-" + i,
+            title: m.title,
+            system: m.system
+          }));
+
+          const mappedReqGear = reqGearDrafts.map((rg, i) => ({
+            id: rg.id || "rq-" + Date.now() + "-" + i,
+            name: rg.name,
+            qty: rg.qty,
+            assignee: (rg.assignee || "").trim(),
+            note: rg.note
+          }));
+
+          const dateTimeClean = formatGermanDateTime(document.getElementById("evDateTime").value || "");
+
+          if (editingEventId) {
+            const existing = state.events.find((e) => e.id === editingEventId);
+            if (existing) {
+              existing.title = title;
+              existing.category = document.getElementById("evCategory").value;
+              existing.dateTime = dateTimeClean;
+              existing.meetingPoint = (document.getElementById("evMeetingPoint").value || "").trim();
+              existing.desc = (document.getElementById("evDesc").value || "").trim();
+              existing.missions = mappedMissions;
+              existing.requiredGear = mappedReqGear;
+              state.selectedEventId = existing.id;
+              editingEventId = null;
+              saveState();
+              closeModal("eventModal");
+              renderAll();
+              showToast("Event aktualisiert!");
+              return;
+            }
+          }
+
+          const newEv = {
+            id: "ev-" + Date.now(),
+            title,
+            category: document.getElementById("evCategory").value,
+            dateTime: dateTimeClean,
+            meetingPoint: (document.getElementById("evMeetingPoint").value || "").trim(),
+            desc: (document.getElementById("evDesc").value || "").trim(),
+            missions: mappedMissions,
+            requiredGear: mappedReqGear,
+            ships: [],
+            equipment: []
+          };
+          state.events.unshift(newEv);
+          state.selectedEventId = newEv.id;
+          saveState();
+          closeModal("eventModal");
+          renderAll();
+          showToast("Event erstellt!");
+        });
+
+        document.getElementById("openAddShipBtn").addEventListener("click", () => {
+          document.getElementById("shipManufacturerSelect").value = "";
+          document.getElementById("shipSearchInput").value = "";
+          document.getElementById("shipCallsignInput").value = "";
+          document.getElementById("draftCustomRoleInput").value = "";
+          const found = SHIPS_DB.find((s) => s.name === selectedShipName) || SHIPS_DB[0];
+          selectedShipName = found.name;
+          draftSlots = [...found.slots];
+          renderShipPicker();
+          renderDraftSlots();
+          openModal("shipModal");
+        });
+
+        document.getElementById("shipManufacturerSelect").addEventListener("change", renderShipPicker);
+        document.getElementById("shipSearchInput").addEventListener("input", renderShipPicker);
+
+        document.getElementById("shipPickerList").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-pick-ship]");
+          if (!btn) return;
+          selectedShipName = btn.getAttribute("data-pick-ship");
+          const found = SHIPS_DB.find((s) => s.name === selectedShipName);
+          if (found) {
+            draftSlots = [...found.slots];
+          }
+          renderShipPicker();
+          renderDraftSlots();
+        });
+
+        document.getElementById("addDraftRoleBtn").addEventListener("click", () => {
+          const inp = document.getElementById("draftCustomRoleInput");
+          const role = (inp.value || "").trim();
+          if (!role) return;
+          draftSlots.push(role);
+          inp.value = "";
+          renderDraftSlots();
+        });
+
+        document.getElementById("draftSlotsList").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-rm-draft-slot]");
+          if (!btn) return;
+          const idx = Number(btn.getAttribute("data-rm-draft-slot"));
+          draftSlots.splice(idx, 1);
+          renderDraftSlots();
+        });
+
+        document.getElementById("confirmAddShipBtn").addEventListener("click", () => {
+          const ev = getActiveEvent();
+          if (!ev) return;
+          const found = SHIPS_DB.find((s) => s.name === selectedShipName) || SHIPS_DB[0];
+          const callsign = (document.getElementById("shipCallsignInput").value || "").trim();
+          const wing = document.getElementById("shipWingSelect").value;
+          const slotsToCreate = draftSlots.length > 0 ? draftSlots : ["Pilot"];
+
+          ev.ships.push({
+            id: "sh-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+            shipName: found.name,
+            manufacturer: found.mfg,
+            role: found.role,
+            wing,
+            callsign,
+            slots: slotsToCreate.map((r, i) => ({
+              id: "sl-" + Date.now() + "-" + i,
+              role: r,
+              assignee: ""
+            })),
+            hangarUnits: []
+          });
+
+          saveState();
+          closeModal("shipModal");
+          renderAll();
+          showToast(`${found.name} hinzugefügt!`);
+        });
+
+        document.getElementById("shipsGrid").addEventListener("click", (e) => {
+          const ev = getActiveEvent();
+          if (!ev) return;
+
+          const delShipBtn = e.target.closest("[data-delete-ship]");
+          if (delShipBtn) {
+            const shipId = delShipBtn.getAttribute("data-delete-ship");
+            ev.ships = (ev.ships || []).filter((s) => s.id !== shipId);
+            saveState();
+            renderAll();
+            showToast("Schiff entfernt.");
+            return;
+          }
+
+          const toggleBtn = e.target.closest("[data-toggle-slot]");
+          if (toggleBtn) {
+            const [shipId, slotId] = toggleBtn.getAttribute("data-toggle-slot").split("|");
+            toggleSlot(shipId, slotId);
+            return;
+          }
+
+          const delSlotBtn = e.target.closest("[data-del-slot]");
+          if (delSlotBtn) {
+            const [shipId, slotId] = delSlotBtn.getAttribute("data-del-slot").split("|");
+            const ship = (ev.ships || []).find((s) => s.id === shipId);
+            if (ship) {
+              ship.slots = (ship.slots || []).filter((sl) => sl.id !== slotId);
+              saveState();
+              renderAll();
+            }
+            return;
+          }
+
+          const addRoleBtn = e.target.closest("[data-add-custom-role]");
+          if (addRoleBtn) {
+            const shipId = addRoleBtn.getAttribute("data-add-custom-role");
+            const inp = document.querySelector(`[data-custom-role-input="${shipId}"]`);
+            const role = inp ? (inp.value || "").trim() : "";
+            if (!role) return;
+            const ship = (ev.ships || []).find((s) => s.id === shipId);
+            if (ship) {
+              ship.slots.push({
+                id: "sl-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+                role,
+                assignee: ""
+              });
+              saveState();
+              renderAll();
+            }
+            return;
+          }
+
+          const openHangarBtn = e.target.closest("[data-open-hangar]");
+          if (openHangarBtn) {
+            const shipId = openHangarBtn.getAttribute("data-open-hangar");
+            const parentShip = (ev.ships || []).find((s) => s.id === shipId);
+            if (!parentShip) return;
+            activeHangarParentShipId = shipId;
+            document.getElementById("hangarParentInfo").textContent =
+              `Mutterschiff: ${parentShip.shipName}${parentShip.callsign ? ` (${parentShip.callsign})` : ""}`;
+            document.getElementById("hangarManufacturerSelect").value = "";
+            document.getElementById("hangarSearchInput").value = "";
+            document.getElementById("hangarBayLabel").value = "";
+            document.getElementById("hangarCustomRoleInput").value = "";
+            const found = SHIPS_DB.find((s) => s.name === selectedHangarShipName) || SHIPS_DB[0];
+            selectedHangarShipName = found.name;
+            hangarDraftSlots = [...found.slots];
+            renderHangarPicker();
+            renderHangarSlots();
+            openModal("hangarModal");
+            return;
+          }
+
+          const toggleHBtn = e.target.closest("[data-toggle-hangar-slot]");
+          if (toggleHBtn) {
+            const [shipId, huId, slotId] = toggleHBtn.getAttribute("data-toggle-hangar-slot").split("|");
+            toggleHangarSlot(shipId, huId, slotId);
+            return;
+          }
+
+          const delHSlotBtn = e.target.closest("[data-del-hangar-slot]");
+          if (delHSlotBtn) {
+            const [shipId, huId, slotId] = delHSlotBtn.getAttribute("data-del-hangar-slot").split("|");
+            const ship = (ev.ships || []).find((s) => s.id === shipId);
+            const hu = ship && (ship.hangarUnits || []).find((u) => u.id === huId);
+            if (hu) {
+              hu.slots = (hu.slots || []).filter((sl) => sl.id !== slotId);
+              saveState();
+              renderAll();
+            }
+            return;
+          }
+
+          const addHRoleBtn = e.target.closest("[data-add-hangar-role]");
+          if (addHRoleBtn) {
+            const [shipId, huId] = addHRoleBtn.getAttribute("data-add-hangar-role").split("|");
+            const inp = document.querySelector(`[data-hangar-role-input="${shipId}|${huId}"]`);
+            const role = inp ? (inp.value || "").trim() : "";
+            if (!role) return;
+            const ship = (ev.ships || []).find((s) => s.id === shipId);
+            const hu = ship && (ship.hangarUnits || []).find((u) => u.id === huId);
+            if (hu) {
+              hu.slots.push({
+                id: "hsl-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+                role,
+                assignee: ""
+              });
+              saveState();
+              renderAll();
+            }
+            return;
+          }
+
+          const delHUnitBtn = e.target.closest("[data-del-hangar-unit]");
+          if (delHUnitBtn) {
+            const [shipId, huId] = delHUnitBtn.getAttribute("data-del-hangar-unit").split("|");
+            const ship = (ev.ships || []).find((s) => s.id === shipId);
+            if (ship) {
+              ship.hangarUnits = (ship.hangarUnits || []).filter((u) => u.id !== huId);
+              saveState();
+              renderAll();
+              showToast("Bord-Einheit entfernt.");
+            }
+          }
+        });
+
+        document.getElementById("hangarManufacturerSelect").addEventListener("change", renderHangarPicker);
+        document.getElementById("hangarSearchInput").addEventListener("input", renderHangarPicker);
+
+        document.getElementById("hangarPickerList").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-pick-hangar-ship]");
+          if (!btn) return;
+          selectedHangarShipName = btn.getAttribute("data-pick-hangar-ship");
+          const found = SHIPS_DB.find((s) => s.name === selectedHangarShipName);
+          if (found) {
+            hangarDraftSlots = [...found.slots];
+          }
+          renderHangarPicker();
+          renderHangarSlots();
+        });
+
+        document.getElementById("addHangarRoleBtn").addEventListener("click", () => {
+          const inp = document.getElementById("hangarCustomRoleInput");
+          const role = (inp.value || "").trim();
+          if (!role) return;
+          hangarDraftSlots.push(role);
+          inp.value = "";
+          renderHangarSlots();
+        });
+
+        document.getElementById("hangarSlotsList").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-rm-hangar-slot]");
+          if (!btn) return;
+          const idx = Number(btn.getAttribute("data-rm-hangar-slot"));
+          hangarDraftSlots.splice(idx, 1);
+          renderHangarSlots();
+        });
+
+        document.getElementById("confirmAddHangarBtn").addEventListener("click", () => {
+          const ev = getActiveEvent();
+          if (!ev || !activeHangarParentShipId) return;
+          const parentShip = (ev.ships || []).find((s) => s.id === activeHangarParentShipId);
+          if (!parentShip) return;
+
+          const found = SHIPS_DB.find((s) => s.name === selectedHangarShipName) || SHIPS_DB[0];
+          const bayLabel = (document.getElementById("hangarBayLabel").value || "").trim();
+          const slotsToCreate = hangarDraftSlots.length > 0 ? hangarDraftSlots : ["Pilot"];
+
+          parentShip.hangarUnits = parentShip.hangarUnits || [];
+          parentShip.hangarUnits.push({
+            id: "hu-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+            shipName: found.name,
+            manufacturer: found.mfg,
+            role: found.role,
+            bayLabel,
+            slots: slotsToCreate.map((r, i) => ({
+              id: "hsl-" + Date.now() + "-" + i,
+              role: r,
+              assignee: ""
+            }))
+          });
+
+          saveState();
+          closeModal("hangarModal");
+          renderAll();
+          showToast(`${found.name} im Hangar ergänzt!`);
+        });
+
+        const gearModalBody = document.querySelector("#equipmentModal .modal-body");
+        gearModalBody.addEventListener("focusin", (e) => {
+          const inp = e.target.closest("[data-gear-ac]");
+          if (!inp) return;
+          const curGroup = inp.closest(".form-group");
+          document.querySelectorAll('#equipmentModal .autocomplete-list').forEach((el) => {
+            if (el !== curGroup.querySelector(".autocomplete-list")) {
+              el.style.display = "none";
+            }
+          });
+          renderGearAutocomplete(inp);
+        });
+
+        gearModalBody.addEventListener("input", (e) => {
+          const inp = e.target.closest("[data-gear-ac]");
+          if (!inp) return;
+          renderGearAutocomplete(inp);
+        });
+
+        gearModalBody.addEventListener("click", (e) => {
+          const pickBtn = e.target.closest("[data-pick-gear]");
+          if (pickBtn) {
+            const group = pickBtn.closest(".form-group");
+            const inp = group && group.querySelector("[data-gear-ac]");
+            const listEl = group && group.querySelector(".autocomplete-list");
+            if (inp) {
+              inp.value = pickBtn.getAttribute("data-pick-gear");
+              inp.focus();
+            }
+            if (listEl) {
+              listEl.style.display = "none";
+            }
+            return;
+          }
+
+          const clickedInput = e.target.closest("[data-gear-ac]");
+          if (!clickedInput) {
+            hideAllGearAutocomplete();
+          }
+        });
+
+        document.getElementById("saveGearBtn").addEventListener("click", () => {
+          const ev = getActiveEvent();
+          if (!ev) return;
+
+          const title = (document.getElementById("gearTitleInput").value || "").trim();
+          const weapon1 = (document.getElementById("gearWeapon1Input").value || "").trim();
+          const weapon1Type = normalizeBC(document.getElementById("gearWeapon1Type").value);
+          const weapon2 = (document.getElementById("gearWeapon2Input").value || "").trim();
+          const weapon2Type = normalizeBC(document.getElementById("gearWeapon2Type").value);
+          const armor = (document.getElementById("gearArmorInput").value || "").trim();
+          const armorType = normalizeBC(document.getElementById("gearArmorType").value);
+          const sidearm = (document.getElementById("gearSidearmMedInput").value || "").trim();
+          const sidearmType = normalizeBC(document.getElementById("gearSidearmType").value);
+          const tool1 = (document.getElementById("gearTool1Input").value || "").trim();
+          const tool2 = (document.getElementById("gearTool2Input").value || "").trim();
+          const miningGadget = (document.getElementById("gearMiningGadgetInput").value || "").trim();
+          const medical = (document.getElementById("gearMedicalInput").value || "").trim();
+          const extraGear = (document.getElementById("gearExtraInput").value || "").trim();
+          const note = (document.getElementById("gearNoteInput").value || "").trim();
+
+          if (!title && !weapon1 && !weapon2 && !armor && !sidearm && !tool1 && !tool2 && !miningGadget && !medical && !extraGear) {
+            showToast("Bitte mindestens einen Titel oder einen Ausrüstungs-Slot ausfüllen.");
+            return;
+          }
+
+          ev.equipment = ev.equipment || [];
+          ev.equipment.push({
+            id: "eq-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+            title: title || "Loadout",
+            weapon1,
+            weapon1Type,
+            weapon2,
+            weapon2Type,
+            armor,
+            armorType,
+            sidearm,
+            sidearmType,
+            tool1,
+            tool2,
+            miningGadget,
+            medical,
+            extraGear,
+            note,
+            assignee: "",
+            ready: false
+          });
+          saveState();
+          closeModal("equipmentModal");
+          renderAll();
+          showToast("Ausrüstung / Loadout gespeichert!");
+        });
+
+        document.getElementById("equipmentPanel").addEventListener("click", (e) => {
+          const ev = getActiveEvent();
+          if (!ev) return;
+          ev.equipment = ev.equipment || [];
+
+          const toggleGearBtn = e.target.closest("[data-toggle-gear]");
+          if (toggleGearBtn) {
+            const gearId = toggleGearBtn.getAttribute("data-toggle-gear");
+            const item = ev.equipment.find((g) => g.id === gearId);
+            if (!item) return;
+            const handle = (document.getElementById("rsiHandleInput").value || "").trim();
+            if (handle) state.rsiHandle = handle;
+
+            if (item.ready) {
+              item.ready = false;
+              item.assignee = "";
+              showToast("Loadout wieder auf Benötigt gesetzt.");
+            } else {
+              item.ready = true;
+              item.assignee = handle || "";
+              showToast("Loadout als Bereit markiert.");
+            }
+            saveState();
+            renderAll();
+            return;
+          }
+
+          const delGearBtn = e.target.closest("[data-del-gear]");
+          if (delGearBtn) {
+            const gearId = delGearBtn.getAttribute("data-del-gear");
+            ev.equipment = ev.equipment.filter((g) => g.id !== gearId);
+            saveState();
+            renderAll();
+            showToast("Loadout entfernt.");
+          }
+        });
+      }
+
+      initEventCategories();
+      populateManufacturerSelect("shipManufacturerSelect");
+      populateManufacturerSelect("hangarManufacturerSelect");
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
